@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Joachim, monteur vidéo</title>
+<meta name="description" content="Joachim, monteur vidéo. Reels, publicités et formats longs. [À CONFIRMER]">
+<meta name="theme-color" content="#0E0B09">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E0B09'/%3E%3Crect x='9' y='6' width='14' height='20' rx='1' fill='none' stroke='%23D9A25F' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css?v=10">
+</head>
+<body>
+<a class="saut" href="#index">Aller aux montages</a>
+
+<header class="barre">
+  <a class="marque" href="#haut" aria-label="Retour au début">Joachim<span>monteur vidéo</span></a>
+  <nav class="liens" aria-label="Murs">
+    <!-- rempli par le script à partir de data.js -->
+    <a href="#contact" class="cta-nav">Contact</a>
+  </nav>
+</header>
+
+<main id="haut">
+  <!-- LE PARCOURS : une scène épinglée, pilotée par le scroll -->
+  <section class="balade" aria-label="Le parcours : la porte, la galerie, les murs de montages, le salon">
+    <div class="scene">
+      <div class="plan" data-plan="porte"><img src="assets/decor/porte-fermee.jpg" alt="" fetchpriority="high"><video class="film" muted playsinline preload="none" aria-hidden="true"></video></div>
+      <div class="plan" data-plan="marche"><img src="assets/decor/couloir.jpg" alt=""><video class="film" muted playsinline preload="none" aria-hidden="true"></video></div>
+      <div class="plan" data-plan="arrivee"><img src="assets/decor/couloir.jpg" alt=""><video class="film" muted playsinline preload="none" aria-hidden="true"></video></div>
+      <!-- les murs sont insérés ici par le script -->
+      <div class="plan" data-plan="salon"><img src="assets/decor/salon.jpg" alt=""></div>
+
+      <div class="voile-bas" aria-hidden="true"></div>
+
+      <div class="bande bande-hero" data-bande="0,0,0.045,0.075">
+        <p class="kicker">Monteur vidéo · [À CONFIRMER : ville]</p>
+        <h1>Joachim</h1>
+        <p class="sous">Des Reels et des Ads qu’on regarde jusqu’au bout. Entre, tout est accroché aux murs.</p>
+        <p class="indice" aria-hidden="true">Descends pour entrer</p>
+      </div>
+      <div class="bande bande-entre" data-bande="0.085,0.105,0.15,0.18">
+        <p class="grand">La porte est ouverte.</p>
+      </div>
+
+      <div class="bande bande-fin" data-bande="0.965,0.985,2,2">
+        <p class="kicker">Old money</p>
+        <span class="filet"></span>
+        <p class="titre-fin">Bienvenue dans<br><em>mon monde.</em></p>
+        <a class="bouton" href="#contact">Parlons de ton projet</a>
+      </div>
+
+      <div class="cartel" aria-live="polite"></div>
+      <div class="jauge" aria-hidden="true"><span></span></div>
+    </div>
+  </section>
+
+  <!-- HÉROS FIXE : téléphones tenus droit, mouvement réduit -->
+  <section class="hero-fixe" aria-label="Accueil">
+    <img src="assets/decor/porte-fermee.jpg" alt="">
+    <div class="hero-texte">
+      <p class="kicker">Monteur vidéo · [À CONFIRMER : ville]</p>
+      <h1>Joachim</h1>
+      <p class="sous">Des Reels et des Ads qu’on regarde jusqu’au bout.</p>
+      <a class="bouton" href="#contact">Parlons de ton projet</a>
+    </div>
+  </section>
+
+  <section id="index" class="index">
+    <div class="enveloppe">
+      <h2>Tout revoir d’un coup.</h2>
+      <p class="chapo">Les murs, sans marcher.</p>
+      <div class="galeries"><!-- rempli par le script --></div>
+    </div>
+  </section>
+
+  <section id="apropos" class="apropos">
+    <div class="enveloppe deux">
+      <div>
+        <h2>Qui monte tout ça.</h2>
+      </div>
+      <div class="texte">
+        <p>[À CONFIRMER : deux ou trois phrases de Joachim sur lui, son parcours, sa façon de travailler.]</p>
+        <p>[À CONFIRMER : pour qui il travaille, ce qu’il promet et qu’il peut tenir : délai de réponse, nombre de retours, délai de livraison.]</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="enveloppe">
+      <h2>Parlons de ton projet.</h2>
+      <p class="chapo">Un message suffit. [À CONFIRMER : délai de réponse.]</p>
+      <form class="formulaire" novalidate>
+        <label>Ton prénom<input name="prenom" autocomplete="given-name" required></label>
+        <label>Ton e-mail<input name="email" type="email" autocomplete="email" required></label>
+        <fieldset>
+          <legend>Il te faut quoi ?</legend>
+          <label class="case"><input type="checkbox" name="besoin" value="Reels"> Reels</label>
+          <label class="case"><input type="checkbox" name="besoin" value="Ads"> Ads</label>
+          <label class="case"><input type="checkbox" name="besoin" value="Format long"> Format long</label>
+          <label class="case"><input type="checkbox" name="besoin" value="Autre chose"> Autre chose</label>
+        </fieldset>
+        <label class="large">Raconte<textarea name="message" rows="5" required></textarea></label>
+        <button class="bouton" type="submit">Envoyer</button>
+        <p class="retour" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="enveloppe">
+    <p class="marque">Joachim<span>monteur vidéo</span></p>
+    <p>Le décor est généré par IA. Les montages accrochés dedans sont bien réels.</p>
+    <p>© Joachim [À CONFIRMER : nom complet] · <a href="#haut">Remonter</a></p>
+  </div>
+</footer>
+
+<dialog class="fiche" aria-label="Montage">
+  <button class="fermer" type="button" aria-label="Fermer">×</button>
+  <div class="fiche-media"></div>
+  <div class="fiche-texte">
+    <p class="fiche-mur"></p>
+    <h3 class="fiche-titre"></h3>
+    <p class="fiche-client"></p>
+    <p class="fiche-note"></p>
+    <div class="fiche-nav">
+      <button type="button" data-pas="-1" aria-label="Montage précédent">←</button>
+      <button type="button" data-pas="1" aria-label="Montage suivant">→</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="rideau" aria-hidden="true"></div>
+
+<script src="assets/data.js?v=10"></script>
+<script src="assets/site.js?v=10"></script>
+</body>
+</html>
