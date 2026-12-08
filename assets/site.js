@@ -1,5 +1,5 @@
-/* Portfolio de Joachim : la porte, la galerie, trois murs de montages, le salon. JavaScript simple, aucune dépendance.
-   Première version sur images fixes : les films scrubbés (porte, marche, arrivée) viendront remplacer les plans "fermee", "ouverte" et "galerie". */
+/* Portfolio de Joachim : la galerie, trois murs de montages, le salon. JavaScript simple, aucune dépendance.
+   Deux films pilotés par le scroll (la marche dans la galerie, l'arrivée au salon). */
 (() => {
 'use strict';
 const D = window.J || { murs: [], projets: [] };
@@ -22,7 +22,7 @@ appliqueMode();
 /* ------------------------------------------------------------------ */
 /* LE PARCOURS */
 const section = $('.balade'), scene = $('.scene');
-const DEBUT = 0.30, PAS = 0.19;                      // le premier mur commence à 30 % du parcours, un mur tous les 19 %
+const DEBUT = 0.30, PAS = 0.19;                      // la marche d'accueil va jusqu'à 0.30, puis un mur tous les 0.19
 const debutMur = (i) => DEBUT + i * PAS;
 const NB = D.murs.length;
 const fin = 0.965;                                   // l'arrivée se termine sur le salon
@@ -31,12 +31,10 @@ const sDernier = debutMur(NB - 1);
 // Images clés de chaque plan : [progression, opacité, échelle, décalage x (%), rotation y (deg)]
 // Arrivée devant un mur : la caméra tourne vers la droite. La galerie part à gauche en pivotant,
 // le mur arrive de la droite en se redressant. Le fondu est court, c'est le mouvement qui fait la transition.
-const FILM_FIN = 0.235;                              // le film de la porte occupe le début du parcours
 const TOUR = [1.22, -9, 7];                          // galerie quand la caméra regarde le mur
 const tourne = (s) => [[s - 0.002, 1, 1, 0, 0], [s + 0.045, 1, ...TOUR], [s + 0.15, 1, ...TOUR], [s + 0.185, 1, 1, 0, 0]];
 const CLES = {
-  porte: [[0, 1, 1], [FILM_FIN, 1, 1], [FILM_FIN + 0.02, 0, 1]],
-  marche: [[FILM_FIN - 0.005, 0, 1, 0, 0], [FILM_FIN + 0.01, 1, 1, 0, 0]]
+  marche: [[0, 1, 1, 0, 0]]
     .concat(...D.murs.slice(0, -1).map((m, i) => tourne(debutMur(i))))
     .concat([[sDernier - 0.002, 1, 1, 0, 0], [sDernier + 0.045, 1, ...TOUR], [sDernier + 0.16, 1, ...TOUR], [sDernier + 0.17, 0, ...TOUR]]),
   arrivee: [[sDernier + 0.13, 0, ...TOUR], [sDernier + 0.15, 1, ...TOUR], [sDernier + 0.185, 1, 1, 0, 0], [1, 1, 1, 0, 0]],
@@ -55,8 +53,7 @@ const ORIGINES = {};
 /* Films scrubbés : récupérés en entier (Blob), version légère d'abord puis pleine qualité, temps piloté par le scroll.
    segs : [p début, p fin, temps début (s), temps fin (s)] ; entre deux tronçons le film reste immobile. */
 const FILMS = [
-  { nom: 'porte', segs: [[0, FILM_FIN, 0, 8]] },
-  { nom: 'marche', segs: [[FILM_FIN + 0.01, DEBUT, 0, 2]].concat(D.murs.slice(1).map((m, i) => [debutMur(i) + 0.15, debutMur(i + 1), 2 * (i + 1), 2 * (i + 2)])) },
+  { nom: 'marche', segs: [[0, DEBUT, 0, 2]].concat(D.murs.slice(1).map((m, i) => [debutMur(i) + 0.15, debutMur(i + 1), 2 * (i + 1), 2 * (i + 2)])) },
   { nom: 'arrivee', segs: [[sDernier + 0.15, fin, 2.1, 6]] }
 ].map((f) => ({ ...f, v: $(`.plan[data-plan="${f.nom}"] video.film`), pret: false }));
 function chargeFilm(f, url) {
@@ -96,6 +93,7 @@ function valeur(cles, p) {
 
 // Construit les murs : fond, voile, cadres posés au bon endroit de l'image
 const salonPlan = $('[data-plan="salon"]');
+const libelle = (p) => `${p.titre}${p.credit ? ', ' + p.credit : ''}. Ouvrir le montage`;
 const murs = D.murs.map((m, i) => {
   const el = document.createElement('div');
   el.className = 'plan mur'; el.dataset.plan = 'mur-' + m.id; el.id = 'mur-' + m.id;
@@ -104,17 +102,18 @@ const murs = D.murs.map((m, i) => {
   const items = parMur(m.id);
   // largeurs en % de la boîte 16:9 : hauteur h% de 9 unités, largeur = h * ratio * 9/16
   const larg = items.map((p) => m.h * p.ratio * 9 / 16);
-  const total = larg.reduce((a, b) => a + b, 0) + m.gap * (items.length - 1);
-  let x = m.cx - total / 2;
+  const total = larg.reduce((a, b) => a + b, 0) + (m.gap || 0) * (items.length - 1);
+  let x = (m.cx || 50) - total / 2;
   const cadres = items.map((p, k) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'cadre'; b.tabIndex = -1;
-    b.setAttribute('aria-label', `${p.titre}, ${p.client}. Ouvrir le montage`);
+    b.setAttribute('aria-label', libelle(p));
     const decal = m.decal ?? 3;                      // accrochage en quinconce : un cadre plus haut, le suivant plus bas
-    b.style.left = (x + larg[k] / 2) + '%'; b.style.top = (m.cy + (k % 2 ? decal : -decal)) + '%';
+    const place = m.places ? m.places[k] : [x + larg[k] / 2, m.cy + (k % 2 ? decal : -decal)];
+    b.style.left = place[0] + '%'; b.style.top = place[1] + '%';
     b.style.setProperty('--i', k);
     b.style.width = larg[k] + '%'; b.style.height = (m.h * 1) + '%';
-    x += larg[k] + m.gap;
+    x += larg[k] + (m.gap || 0);
     b.innerHTML = `<img src="${fichier(p, '-poster.jpg')}" alt="" loading="lazy"><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video><span class="lire">Regarder</span>`;
     const v = $('video', b); v.dataset.src = fichier(p, '-loop.mp4');
     v.addEventListener('playing', () => v.classList.add('pret'));
@@ -133,7 +132,7 @@ const murs = D.murs.map((m, i) => {
   const bande = document.createElement('div');
   const s = debutMur(i);
   bande.className = 'bande bande-mur'; bande.dataset.bande = [s + 0.035, s + 0.055, s + 0.13, s + 0.155].join(',');
-  bande.innerHTML = `<h2>${m.titre}</h2>${m.sous ? `<p class="sous">${m.sous}</p>` : ''}`;
+  bande.innerHTML = `<h2>${m.titre}</h2>`;
   scene.insertBefore(el, salonPlan);
   scene.appendChild(bande);
   return { m, el, cadres, s, actif: false, charge: false };
@@ -142,7 +141,7 @@ const murs = D.murs.map((m, i) => {
 const cartel = $('.cartel');
 function survole(el, b, p) {
   el.classList.add('survol'); $$('.cadre', el).forEach((c) => c.classList.toggle('dessus', c === b));
-  cartel.innerHTML = `<b>${p.titre}</b>${p.client} <span style="color:var(--texte-2)">[À CONFIRMER]</span>`; cartel.classList.add('on');
+  cartel.innerHTML = `<b>${p.titre}</b>${p.credit || mur(p.mur).titre}`; cartel.classList.add('on');
 }
 function quitte(el, b) { b.classList.remove('dessus'); if (!$('.cadre.dessus', el)) { el.classList.remove('survol'); cartel.classList.remove('on'); } }
 
@@ -155,8 +154,8 @@ const liensMur = [];
 
 let cible = 0, vue = 0, rafId = null, dernier = 0;
 /* Longueur de scroll de chaque tronçon : [fin du tronçon en progression, vh de scroll par unité de progression].
-   Entre les murs on défile court ; l'entrée par la porte et l'arrivée au salon gardent leur lenteur. */
-const TRONCONS = [[DEBUT, 1520]];
+   Entre les murs on défile court ; l'arrivée au salon garde sa lenteur. */
+const TRONCONS = [[DEBUT, 650]];
 D.murs.forEach((m, i) => {
   const s = debutMur(i);
   TRONCONS.push([s + 0.045, 1200], [s + 0.15, 720]);   // arrivée devant le mur, puis arrêt face au mur
@@ -237,12 +236,11 @@ cible = vue = progression(); rend(vue);
 // le film ne se charge que sur grand écran, version légère puis pleine qualité (sauf économie de données)
 if (!root.classList.contains('fixe')) {
   const econome = !!(navigator.connection && navigator.connection.saveData);
-  const [fp, fm, fa] = FILMS;
+  const [fm, fa] = FILMS;
   const hd = (f) => (econome ? null : chargeFilm(f, `assets/${f.nom}-scrub.mp4`).catch(() => {}));
-  chargeFilm(fp, 'assets/porte-scrub-l.mp4').catch(() => {})
-    .then(() => chargeFilm(fm, 'assets/marche-scrub-l.mp4').catch(() => {}))
+  chargeFilm(fm, 'assets/marche-scrub-l.mp4').catch(() => {})
     .then(() => chargeFilm(fa, 'assets/arrivee-scrub-l.mp4').catch(() => {}))
-    .then(() => hd(fp)).then(() => hd(fm)).then(() => hd(fa));
+    .then(() => hd(fm)).then(() => hd(fa));
 }
 
 /* Aller à un mur : fondu, saut, fondu (jamais de défilement en accéléré) */
@@ -276,7 +274,7 @@ D.murs.forEach((m) => {
   parMur(m.id).forEach((p) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'vignette';
     b.style.aspectRatio = String(p.ratio);
-    b.setAttribute('aria-label', `${p.titre}, ${p.client}. Ouvrir le montage`);
+    b.setAttribute('aria-label', libelle(p));
     b.innerHTML = `<img src="${fichier(p, '-m.jpg')}" alt="" loading="lazy">`;
     b.addEventListener('click', () => Fiche.ouvre(p));
     $('.vignettes', g).appendChild(b);
@@ -287,8 +285,8 @@ D.murs.forEach((m) => {
 /* ------------------------------------------------------------------ */
 /* FICHE MONTAGE : lecteur, jamais de lecture automatique avec le son */
 const Fiche = (() => {
-  const d = $('.fiche'), media = $('.fiche-media', d);
-  let courant = null;
+  const d = $('.fiche'), media = $('.fiche-media', d), rangee = $('.fiche-rangee', d);
+  let courant = null, liste = [];
   function remplit(p) {
     courant = p; media.innerHTML = '';
     const v = document.createElement('video');
@@ -297,22 +295,38 @@ const Fiche = (() => {
     media.appendChild(v);
     $('.fiche-mur', d).textContent = mur(p.mur).titre;
     $('.fiche-titre', d).textContent = p.titre;
-    $('.fiche-client', d).textContent = p.client + ' [À CONFIRMER]';
-    $('.fiche-note', d).textContent = p.extrait ? 'Extrait de 2 minutes. [À DÉCIDER : version complète ou lien YouTube]' : '';
+    $('.fiche-client', d).textContent = p.credit || '';
+    $('.fiche-note', d).textContent = p.extrait ? 'Extrait de 2 minutes.' : '';
+    $$('button', rangee).forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === p.id)));
+    const cur = $('[aria-current="true"]', rangee);
+    if (cur) rangee.scrollTo({ left: cur.offsetLeft - (rangee.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' });
   }
-  function pas(k) { const l = parMur(courant.mur); remplit(l[(l.indexOf(courant) + k + l.length) % l.length]); }
+  /* en bas : tous les autres montages, ceux du même mur en premier */
+  function construit(p) {
+    const rang = (q) => (D.murs.findIndex((m) => m.id === q.mur) - D.murs.findIndex((m) => m.id === p.mur) + D.murs.length) % D.murs.length;
+    liste = D.projets.slice().sort((a, b) => rang(a) - rang(b));
+    rangee.innerHTML = '';
+    liste.forEach((q) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.id = q.id; b.setAttribute('aria-label', libelle(q));
+      b.style.aspectRatio = String(q.ratio);
+      b.innerHTML = `<img src="${fichier(q, '-m.jpg')}" alt="" loading="lazy">`;
+      b.addEventListener('click', () => remplit(q));
+      rangee.appendChild(b);
+    });
+  }
+  function pas(k) { remplit(liste[(liste.indexOf(courant) + k + liste.length) % liste.length]); }
   $$('[data-pas]', d).forEach((b) => b.addEventListener('click', () => pas(+b.dataset.pas)));
   $('.fermer', d).addEventListener('click', () => d.close());
-  d.addEventListener('close', () => { media.innerHTML = ''; });
+  d.addEventListener('close', () => { if (!d.open) media.innerHTML = ''; });
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-  d.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') pas(1); if (e.key === 'ArrowLeft') pas(-1); });
-  return { ouvre(p) { remplit(p); d.showModal(); } };
+  d.addEventListener('keydown', (e) => { if (e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowRight') pas(1); if (e.key === 'ArrowLeft') pas(-1); });
+  return { ouvre(p) { construit(p); d.showModal(); remplit(p); } };
 })();
 
 /* ------------------------------------------------------------------ */
 /* FORMULAIRE : pas encore branché, on le dit honnêtement */
 $('.formulaire').addEventListener('submit', (e) => {
   e.preventDefault();
-  $('.retour').textContent = '[À CONFIRMER] Le formulaire sera relié au contact de Joachim (WhatsApp, e-mail ou Calendly).';
+  $('.retour').textContent = 'Le formulaire n’est pas encore branché. Il le sera très vite.';
 });
 })();
