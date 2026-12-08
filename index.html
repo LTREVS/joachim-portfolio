@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E0B09'/%3E%3Crect x='9' y='6' width='14' height='20' rx='1' fill='none' stroke='%23D9A25F' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/site.css?v=12">
+<link rel="stylesheet" href="assets/site.css?v=13">
 </head>
 <body>
 <a class="saut" href="#index">Aller aux montages</a>
@@ -26,8 +26,9 @@
 
 <main id="haut">
   <!-- LE PARCOURS : une scène épinglée, pilotée par le scroll -->
-  <section class="balade" aria-label="Le parcours : la galerie, les murs de montages, le salon">
+  <section class="balade" aria-label="Le parcours : la porte, la galerie, les murs de montages, le salon">
     <div class="scene">
+      <div class="plan" data-plan="porte"><img src="assets/decor/porte-fermee.jpg" alt="" fetchpriority="high"><video class="film" muted playsinline preload="none" aria-hidden="true"></video></div>
       <div class="plan" data-plan="marche"><img src="assets/decor/couloir.jpg" alt=""><video class="film" muted playsinline preload="none" aria-hidden="true"></video></div>
       <div class="plan" data-plan="arrivee"><img src="assets/decor/couloir.jpg" alt=""><video class="film" muted playsinline preload="none" aria-hidden="true"></video></div>
       <!-- les murs sont insérés ici par le script -->
@@ -35,12 +36,16 @@
 
       <div class="voile-bas" aria-hidden="true"></div>
 
-      <div class="bande bande-hero" data-bande="0,0,0.2,0.28">
+      <div class="bande bande-hero" data-bande="0,0,0.05,0.085">
         <p class="kicker">La Rochelle</p>
         <h1>Joachim</h1>
         <p class="metiers">Montage · Motion design · Stratégie de contenu</p>
         <p class="sous">Trois métiers, un Rochelais. Tout est accroché aux murs.</p>
-        <p class="indice" aria-hidden="true">Descends, on se balade</p>
+        <p class="indice" aria-hidden="true">Descends pour entrer</p>
+      </div>
+
+      <div class="bande bande-entre" data-bande="0.1,0.125,0.17,0.2">
+        <p class="grand">La porte est ouverte.</p>
       </div>
 
       <div class="bande bande-fin" data-bande="0.965,0.985,2,2">
@@ -57,7 +62,7 @@
 
   <!-- HÉROS FIXE : téléphones tenus droit, mouvement réduit -->
   <section class="hero-fixe" aria-label="Accueil">
-    <img src="assets/decor/couloir.jpg" alt="">
+    <img src="assets/decor/porte-fermee.jpg" alt="">
     <div class="hero-texte">
       <p class="kicker">La Rochelle</p>
       <h1>Joachim</h1>
@@ -173,7 +178,7 @@
 
 <div class="rideau" aria-hidden="true"></div>
 
-<script src="assets/data.js?v=12"></script>
-<script src="assets/site.js?v=12"></script>
+<script src="assets/data.js?v=13"></script>
+<script src="assets/site.js?v=13"></script>
 </body>
 </html>

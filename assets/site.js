@@ -1,5 +1,5 @@
 /* Portfolio de Joachim : la galerie, trois murs de montages, le salon. JavaScript simple, aucune dépendance.
-   Deux films pilotés par le scroll (la marche dans la galerie, l'arrivée au salon). */
+   Trois films pilotés par le scroll (la porte qui s'ouvre, la marche dans la galerie, l'arrivée au salon). */
 (() => {
 'use strict';
 const D = window.J || { murs: [], projets: [] };
@@ -22,7 +22,8 @@ appliqueMode();
 /* ------------------------------------------------------------------ */
 /* LE PARCOURS */
 const section = $('.balade'), scene = $('.scene');
-const DEBUT = 0.30, PAS = 0.19;                      // la marche d'accueil va jusqu'à 0.30, puis un mur tous les 0.19
+const DEBUT = 0.30, PAS = 0.19;                      // le premier mur commence à 0.30, puis un mur tous les 0.19
+const FILM_FIN = 0.235;                              // le film de la porte occupe le début du parcours
 const debutMur = (i) => DEBUT + i * PAS;
 const NB = D.murs.length;
 const fin = 0.965;                                   // l'arrivée se termine sur le salon
@@ -34,7 +35,8 @@ const sDernier = debutMur(NB - 1);
 const TOUR = [1.22, -9, 7];                          // galerie quand la caméra regarde le mur
 const tourne = (s) => [[s - 0.002, 1, 1, 0, 0], [s + 0.045, 1, ...TOUR], [s + 0.15, 1, ...TOUR], [s + 0.185, 1, 1, 0, 0]];
 const CLES = {
-  marche: [[0, 1, 1, 0, 0]]
+  porte: [[0, 1, 1], [FILM_FIN, 1, 1], [FILM_FIN + 0.02, 0, 1]],
+  marche: [[FILM_FIN - 0.005, 0, 1, 0, 0], [FILM_FIN + 0.01, 1, 1, 0, 0]]
     .concat(...D.murs.slice(0, -1).map((m, i) => tourne(debutMur(i))))
     .concat([[sDernier - 0.002, 1, 1, 0, 0], [sDernier + 0.045, 1, ...TOUR], [sDernier + 0.16, 1, ...TOUR], [sDernier + 0.17, 0, ...TOUR]]),
   arrivee: [[sDernier + 0.13, 0, ...TOUR], [sDernier + 0.15, 1, ...TOUR], [sDernier + 0.185, 1, 1, 0, 0], [1, 1, 1, 0, 0]],
@@ -53,7 +55,8 @@ const ORIGINES = {};
 /* Films scrubbés : récupérés en entier (Blob), version légère d'abord puis pleine qualité, temps piloté par le scroll.
    segs : [p début, p fin, temps début (s), temps fin (s)] ; entre deux tronçons le film reste immobile. */
 const FILMS = [
-  { nom: 'marche', segs: [[0, DEBUT, 0, 2]].concat(D.murs.slice(1).map((m, i) => [debutMur(i) + 0.15, debutMur(i + 1), 2 * (i + 1), 2 * (i + 2)])) },
+  { nom: 'porte', segs: [[0, FILM_FIN, 0, 8]] },
+  { nom: 'marche', segs: [[FILM_FIN + 0.01, DEBUT, 0, 2]].concat(D.murs.slice(1).map((m, i) => [debutMur(i) + 0.15, debutMur(i + 1), 2 * (i + 1), 2 * (i + 2)])) },
   { nom: 'arrivee', segs: [[sDernier + 0.15, fin, 2.1, 6]] }
 ].map((f) => ({ ...f, v: $(`.plan[data-plan="${f.nom}"] video.film`), pret: false }));
 function chargeFilm(f, url) {
@@ -155,7 +158,7 @@ const liensMur = [];
 let cible = 0, vue = 0, rafId = null, dernier = 0;
 /* Longueur de scroll de chaque tronçon : [fin du tronçon en progression, vh de scroll par unité de progression].
    Entre les murs on défile court ; l'arrivée au salon garde sa lenteur. */
-const TRONCONS = [[DEBUT, 650]];
+const TRONCONS = [[DEBUT, 1520]];
 D.murs.forEach((m, i) => {
   const s = debutMur(i);
   TRONCONS.push([s + 0.045, 1200], [s + 0.15, 720]);   // arrivée devant le mur, puis arrêt face au mur
@@ -236,11 +239,12 @@ cible = vue = progression(); rend(vue);
 // le film ne se charge que sur grand écran, version légère puis pleine qualité (sauf économie de données)
 if (!root.classList.contains('fixe')) {
   const econome = !!(navigator.connection && navigator.connection.saveData);
-  const [fm, fa] = FILMS;
+  const [fp, fm, fa] = FILMS;
   const hd = (f) => (econome ? null : chargeFilm(f, `assets/${f.nom}-scrub.mp4`).catch(() => {}));
-  chargeFilm(fm, 'assets/marche-scrub-l.mp4').catch(() => {})
+  chargeFilm(fp, 'assets/porte-scrub-l.mp4').catch(() => {})
+    .then(() => chargeFilm(fm, 'assets/marche-scrub-l.mp4').catch(() => {}))
     .then(() => chargeFilm(fa, 'assets/arrivee-scrub-l.mp4').catch(() => {}))
-    .then(() => hd(fm)).then(() => hd(fa));
+    .then(() => hd(fp)).then(() => hd(fm)).then(() => hd(fa));
 }
 
 /* Aller à un mur : fondu, saut, fondu (jamais de défilement en accéléré) */
