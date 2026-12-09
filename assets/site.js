@@ -15,7 +15,11 @@ const fichier = (p, suf) => `assets/p/${p.id}${suf}`;
 /* ------------------------------------------------------------------ */
 /* MODE : parcours au scroll, ou héros fixe (téléphone debout, mouvement réduit) */
 const mqMouv = matchMedia('(prefers-reduced-motion: reduce)');
-function modeFixe() { return mqMouv.matches || innerWidth < 820 || innerHeight > innerWidth * 1.05; }
+/* La balade est pilotée par la main du visiteur (le scroll) : on ne la coupe plus quand le système demande "moins d'animations",
+   seuls les mouvements automatiques sont coupés (voir la feuille de style). Seuls un petit écran ou un écran debout donnent l'entrée fixe.
+   ?balade=1 force la balade, ?balade=0 force l'entrée fixe. */
+const forceBalade = new URLSearchParams(location.search).get('balade');
+function modeFixe() { if (forceBalade === '1') return false; if (forceBalade === '0') return true; return innerWidth < 820 || innerHeight > innerWidth * 1.05; }
 function appliqueMode() { root.classList.toggle('fixe', modeFixe()); }
 appliqueMode();
 
@@ -62,8 +66,8 @@ const FILMS = [
 function chargeFilm(f, url) {
   return fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }).then((b) => new Promise((ok) => {
     const t = f.v.currentTime || 0;
-    f.v.src = URL.createObjectURL(b);
-    f.v.addEventListener('loadeddata', () => { f.v.currentTime = t; f.pret = true; f.v.classList.add('pret'); reveille(); ok(); }, { once: true });
+    f.v.preload = 'auto'; f.v.muted = true; f.v.src = URL.createObjectURL(b);
+    f.v.addEventListener('loadeddata', () => { f.v.pause(); f.v.currentTime = t; f.pret = true; f.v.classList.add('pret'); reveille(); ok(); }, { once: true });
   }));
 }
 function tempsFilm(f, p) {
