@@ -259,3 +259,62 @@ section.bloc{padding:clamp(72px,11vh,130px) 0;border-top:1px solid var(--ligne)}
   .vignette{width:100%;height:auto}
   .vignette[style*="1.77"]{grid-column:1/-1}
 }
+
+/* ===== Balade sur téléphone tenu droit (classe "tel") ===== */
+html.tel .scene{height:100vh;height:100svh}
+html.tel .plan>img,html.tel .plan>video.film,html.tel .mur .boite{left:0;top:0;width:100%;height:100%;transform:none}
+html.tel .cadre{left:var(--tl)!important;top:var(--tt)!important;width:var(--tw)!important;height:auto!important;aspect-ratio:var(--ra);border-radius:12px}
+html.tel .vignettes{gap:20px}
+html.tel .bande-hero{left:22px;right:22px;top:auto;bottom:11svh;transform:none;max-width:none}
+html.tel .bande-hero::before{inset:-45% -12% -22% -12%;background:linear-gradient(to top,rgba(10,8,6,.88),rgba(10,8,6,.55) 60%,rgba(10,8,6,0))}
+html.tel .bande-hero h1{font-size:64px;margin:10px 0 14px}
+html.tel .bande-hero .sous{max-width:none}
+html.tel .bande-entre{top:72%;width:90vw}
+html.tel .grand{font-size:34px}
+html.tel .bande-mur{top:calc(var(--barre) + .5vh)}
+html.tel .bande-mur h2{font-size:21px;letter-spacing:.16em;padding:.5em .8em .5em 1em}
+html.tel .bande-fin{top:56%}
+html.tel .titre-fin{font-size:46px}
+html.tel .bouton{padding:19px 26px 19px calc(26px + .32em);letter-spacing:.26em;font-size:12px}
+html.tel .indice{margin-top:22px}
+html.tel .cartel{display:none}
+
+/* ===== Plan de la galerie (en bas à droite) ===== */
+.jauge{display:none}
+.carte-plan{--n:4;position:absolute;right:clamp(16px,3vw,40px);bottom:24px;z-index:12;width:min(420px,44vw);padding:12px 16px 8px;background:rgba(12,9,7,.78);border:1px solid rgba(232,200,140,.32);border-radius:14px;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .6s,transform .6s}
+.carte-plan.on{opacity:1;transform:none;pointer-events:auto}
+.plan-titre{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.plan-titre span{letter-spacing:.02em;text-transform:none;color:var(--texte-2)}
+.plan-trace{position:relative;height:16px;margin:28px 8px 0;border:1px solid rgba(243,233,216,.5);border-width:1px 0;
+  background:repeating-linear-gradient(to right,transparent 0 calc(100%/var(--n) - 1px),rgba(243,233,216,.5) calc(100%/var(--n) - 1px) calc(100%/var(--n)))}
+.plan-ici{position:absolute;top:50%;left:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#FFAB55;box-shadow:0 0 0 4px rgba(255,138,38,.28),0 0 18px rgba(255,138,38,.85);transition:left .25s linear}
+.plan-ici b{position:absolute;left:50%;bottom:17px;transform:translateX(-50%);white-space:nowrap;font:500 10px/1 var(--mono);letter-spacing:.06em;color:var(--accent-vif)}
+.plan-cases{display:grid;grid-template-columns:repeat(var(--n),1fr);margin:0 8px}
+.plan-cases button{appearance:none;background:none;border:0;padding:10px 2px 6px;cursor:pointer;font:500 11px/1.2 var(--mono);letter-spacing:.02em;color:var(--texte-2);border-radius:6px;transition:color .3s,background .3s}
+.plan-cases button:hover{color:var(--texte);background:rgba(243,233,216,.08)}
+.plan-cases button.actif{color:var(--accent-vif)}
+@media (pointer:coarse){.plan-cases button{min-height:44px}}
+html.tel .carte-plan{left:12px;right:12px;bottom:12px;width:auto;padding:9px 10px 4px;-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(12,9,7,.9)}
+html.tel .plan-titre span{display:none}
+html.tel .plan-trace{margin-top:24px}
+html.tel .plan-cases button{min-height:38px}
+@media (max-height:560px){.plan-titre span{display:none}}
+
+/* ===== Le feu du salon ===== */
+.feu{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%);pointer-events:none}
+.feu canvas{position:absolute;left:59%;top:53.5%;width:11.8%;height:5.3%}
+.feu .lueur{position:absolute;left:44%;top:38%;width:42%;height:42%;opacity:var(--lueur,.9);
+  background:radial-gradient(ellipse at 50% 62%,rgba(255,150,50,.2),rgba(255,120,30,.08) 45%,rgba(255,120,30,0) 72%)}
+
+/* ===== Bouton haut-parleur ===== */
+.son{display:inline-grid;place-items:center;width:38px;height:38px;margin-left:6px;padding:0;border-radius:50%;cursor:pointer;color:var(--texte-2);
+  background:rgba(14,11,9,.55);border:1px solid rgba(232,200,140,.4);transition:color .3s,border-color .3s,box-shadow .3s,background .3s}
+.son:hover{color:var(--texte);border-color:rgba(236,206,150,.95)}
+.son .ondes{opacity:0;transition:opacity .3s}
+.son .barre-son{opacity:1;transition:opacity .3s}
+.son[aria-pressed="true"]{color:#FFD9A0;border-color:#FFAB55;background:rgba(255,138,38,.14);box-shadow:0 0 14px rgba(255,138,38,.45)}
+.son[aria-pressed="true"] .ondes{opacity:1}
+.son[aria-pressed="true"] .barre-son{opacity:0}
+.son:focus-visible{outline:2px solid var(--texte);outline-offset:3px}
+html.tel .son{width:36px;height:36px}
