@@ -114,8 +114,8 @@ const murs = D.murs.map((m, i) => {
   let x = (m.cx || 50) - total / 2;
   const vert = items.length > 0 && items[0].ratio <= 1;
   const telPlace = (k) => {                          // % de l'écran debout : verticales sur 2 colonnes, horizontales empilées
-    if (vert) { const rang = Math.floor(k / 2), seul = items.length % 2 && k === items.length - 1; return { x: seul ? 50 : (k % 2 ? 72 : 28), y: 32 + rang * 36 + (k % 2 && !seul ? 3 : 0), w: 38 }; }
-    return { x: k % 2 ? 54 : 46, y: 26 + k * 22.5, w: 84 };
+    if (vert) { const rang = Math.floor(k / 2), seul = items.length % 2 && k === items.length - 1; return { x: seul ? 50 : (k % 2 ? 71 : 29), y: 33 + rang * 31 + (k % 2 && !seul ? 3 : 0), w: 33 }; }
+    return { x: k % 2 ? 54 : 46, y: 30 + k * 21, w: 72 };
   };
   const cadres = items.map((p, k) => {
     const b = document.createElement('button');
