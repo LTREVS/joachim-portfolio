@@ -62,7 +62,7 @@ const ORIGINES = {};
 const FILMS = [
   { nom: 'porte', segs: [[0, FILM_FIN, 0, 8]] },
   { nom: 'marche', segs: [[FILM_FIN + 0.01, DEBUT, 0, 1.8]].concat(D.murs.slice(1).map((m, i) => [debutMur(i) + 0.16, debutMur(i + 1) + 0.01, 1.8 + 2.1 * i, 1.8 + 2.1 * (i + 1)])) },
-  { nom: 'arrivee', segs: [[sDernier + 0.15, fin, 3.0, 6]] }
+  { nom: 'arrivee', segs: [[sDernier + 0.15, fin, 1.1, 6]] }
 ].map((f) => ({ ...f, v: $(`.plan[data-plan="${f.nom}"] video.film`), pret: false }));
 function chargeFilm(f, url) {
   return fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }).then((b) => new Promise((ok) => {
@@ -186,32 +186,12 @@ D.murs.concat([{ nav: 'Salon' }]).forEach((m, i) => {
   planCases.appendChild(b);
 });
 
-/* Le feu du salon : flammes dessinées en direct dans l'âtre, uniquement quand le salon est à l'écran */
-const feuCv = $('.feu canvas'), feuCtx = feuCv.getContext('2d'), feuPlan = $('[data-plan="salon"]');
-const FW = 227, FH = 57;                               // l'âtre dans l'image 1920 x 1080 : 227 x 57 px
-feuCv.width = FW * 2; feuCv.height = FH * 2; feuCtx.scale(2, 2);
+/* Le feu du salon : c'est celui de la photo, le même que dans le film d'arrivée. On ne dessine rien dessus,
+   seule la lueur sur la pierre respire doucement, uniquement quand le salon est à l'écran. */
+const feuPlan = $('[data-plan="salon"]');
 let feuId = null;
-const FLAMMES = Array.from({ length: 15 }, (_, i) => ({ x: 14 + i * 14.2, h: 12 + ((i * 7) % 9) * 2, ph: i * 1.7, vit: 2.6 + (i % 4) * 0.7, l: 13 + (i % 3) * 3 }));
 function dessineFeu(t) {
-  const c = feuCtx; c.clearRect(0, 0, FW, FH);
-  c.globalCompositeOperation = 'source-over';
-  const fond = c.createLinearGradient(0, 4, 0, FH - 4); fond.addColorStop(0, 'rgba(14,8,4,.96)'); fond.addColorStop(1, 'rgba(40,18,6,.96)');
-  c.fillStyle = fond; c.fillRect(6, 5, FW - 12, FH - 12);        // masque les flammes fixes de l'image
-  c.globalCompositeOperation = 'lighter';
-  const base = FH - 8;
-  for (const f of FLAMMES) {
-    const n = 0.5 + 0.28 * Math.sin(t * f.vit + f.ph) + 0.22 * Math.sin(t * f.vit * 2.3 + f.ph * 1.9);
-    const h = f.h * (0.55 + 0.75 * n), dx = Math.sin(t * 1.7 + f.ph) * 3.2, w = f.l * (0.8 + 0.3 * n);
-    const g = c.createLinearGradient(0, base, 0, base - h);
-    g.addColorStop(0, 'rgba(255,214,120,.95)'); g.addColorStop(0.35, 'rgba(255,150,40,.75)'); g.addColorStop(1, 'rgba(230,60,10,0)');
-    c.fillStyle = g; c.beginPath(); c.moveTo(f.x - w / 2, base);
-    c.quadraticCurveTo(f.x - w / 3 + dx * 0.4, base - h * 0.55, f.x + dx, base - h);
-    c.quadraticCurveTo(f.x + w / 3 + dx * 0.4, base - h * 0.55, f.x + w / 2, base); c.closePath(); c.fill();
-  }
-  const braise = c.createLinearGradient(0, base - 3, 0, FH - 5); braise.addColorStop(0, 'rgba(255,170,60,.55)'); braise.addColorStop(1, 'rgba(120,40,8,.3)');
-  c.fillStyle = braise; c.fillRect(8, base - 3, FW - 16, 8);
-  // lueur sur la pierre au-dessus et autour : respiration lente
-  feuPlan.style.setProperty('--lueur', (0.8 + 0.2 * Math.sin(t * 5.3) * Math.sin(t * 1.9 + 1)).toFixed(3));
+  feuPlan.style.setProperty('--lueur', (0.84 + 0.14 * Math.sin(t * 5.3) * Math.sin(t * 1.9 + 1)).toFixed(3));
 }
 function boucleFeu(ms) { dessineFeu(ms / 1000); feuId = requestAnimationFrame(boucleFeu); }
 function majFeu(visible) {
@@ -233,13 +213,13 @@ const Son = (() => {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     sortie = ctx.createGain(); sortie.gain.value = 0; analyse = ctx.createAnalyser(); analyse.fftSize = 512;
     sortie.connect(analyse); analyse.connect(ctx.destination);
-    jazz = piste('assets/son/jazz.mp3'); feu = piste('assets/son/feu.mp3');
+    jazz = piste('assets/son/jazz.mp3'); feu = piste('assets/son/crepitement.mp3');
     gJazz = ctx.createGain(); gJazz.gain.value = 1.15; gFeu = ctx.createGain(); gFeu.gain.value = 0;
     ctx.createMediaElementSource(jazz).connect(gJazz); gJazz.connect(sortie);
     ctx.createMediaElementSource(feu).connect(gFeu); gFeu.connect(sortie);
   }
   function lisse() {                                   // le volume du feu suit la position, sans à-coup
-    volFeu += (cibleFeu - volFeu) * 0.06; if (gFeu) gFeu.gain.value = volFeu * 3.2;
+    volFeu += (cibleFeu - volFeu) * 0.06; if (gFeu) gFeu.gain.value = volFeu * 2.4;
   }
   function active(oui) {
     actif = oui; bouton.setAttribute('aria-pressed', String(oui)); $('.son-txt', bouton).textContent = oui ? 'Couper l’ambiance sonore' : 'Activer l’ambiance sonore';
@@ -271,7 +251,7 @@ D.murs.forEach((m, i) => {
   TRONCONS.push([s + 0.045, 2000], [s + 0.15, 780]);   // arrivée devant le mur, puis arrêt face au mur
   if (i < NB - 1) TRONCONS.push([s + PAS, 2600]);      // retour dans la galerie, vers le mur suivant
 });
-TRONCONS.push([1, 1600]);
+TRONCONS.push([1, 3000]);
 const POINTS = [[0, 0]];                               // [vh de scroll, progression]
 TRONCONS.forEach(([p, k]) => { const [v0, p0] = POINTS[POINTS.length - 1]; POINTS.push([v0 + (p - p0) * k, p]); });
 const COURSE = POINTS[POINTS.length - 1][0];
