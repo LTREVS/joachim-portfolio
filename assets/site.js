@@ -62,7 +62,7 @@ const ORIGINES = {};
 const FILMS = [
   { nom: 'porte', segs: [[0, FILM_FIN, 0, 8]] },
   { nom: 'marche', segs: [[FILM_FIN + 0.01, DEBUT, 0, 1.8]].concat(D.murs.slice(1).map((m, i) => [debutMur(i) + 0.16, debutMur(i + 1) + 0.01, 1.8 + 2.1 * i, 1.8 + 2.1 * (i + 1)])) },
-  { nom: 'arrivee', segs: [[sDernier + 0.15, fin, 2.1, 6]] }
+  { nom: 'arrivee', segs: [[sDernier + 0.15, fin, 3.0, 6]] }
 ].map((f) => ({ ...f, v: $(`.plan[data-plan="${f.nom}"] video.film`), pret: false }));
 function chargeFilm(f, url) {
   return fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }).then((b) => new Promise((ok) => {
@@ -222,102 +222,39 @@ const liensMur = [];
 
 
 /* ------------------------------------------------------------------ */
-/* AMBIANCE SONORE : un jazz très doux et le crépitement du feu, fabriqués en direct (Web Audio), aucun fichier.
+/* AMBIANCE SONORE : un jazz enjoué et le crépitement d'un vrai feu (fichiers dans assets/son/).
    Rien ne démarre sans un clic sur le bouton haut-parleur. Le feu se fait entendre en arrivant dans le salon. */
 const Son = (() => {
   const bouton = $('.son');
-  let ctx = null, sortie = null, mus = null, feu = null, analyse = null, actif = false, timer = null, crepit = null;
-  let battement = 0, prochain = 0, volFeu = 0, cibleFeu = 0, bruit = null;
-  const BPM = 66, T = 60 / BPM, SWING = 0.18 * T;
-  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  // Dm9 | G13 | Cmaj9 | Am9 : basse, accord, gamme pour les petites notes aiguës
-  const ACC = [
-    { b: 38, a: [65, 69, 72, 76], g: [74, 77, 79, 81, 84] },
-    { b: 43, a: [65, 69, 71, 76], g: [71, 74, 76, 79, 81] },
-    { b: 36, a: [64, 71, 74, 79], g: [72, 76, 79, 81, 83] },
-    { b: 45, a: [67, 71, 72, 76], g: [72, 74, 76, 79, 81] }
-  ];
+  let ctx = null, sortie = null, analyse = null, jazz = null, feu = null, gJazz = null, gFeu = null, actif = false, timer = null;
+  let volFeu = 0, cibleFeu = 0;
+  function piste(src) { const a = new Audio(src); a.loop = true; a.preload = 'auto'; a.crossOrigin = 'anonymous'; return a; }
   function construit() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    sortie = ctx.createGain(); sortie.gain.value = 0.0; analyse = ctx.createAnalyser(); analyse.fftSize = 512;
-    const fin = ctx.createBiquadFilter(); fin.type = 'lowpass'; fin.frequency.value = 5200;
-    sortie.connect(fin); fin.connect(analyse); analyse.connect(ctx.destination);
-    // réverbération douce : une réponse de bruit qui s'éteint
-    const n = Math.floor(ctx.sampleRate * 2.2), imp = ctx.createBuffer(2, n, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = imp.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
-    const rev = ctx.createConvolver(); rev.buffer = imp; const revG = ctx.createGain(); revG.gain.value = 0.34; rev.connect(revG); revG.connect(sortie);
-    mus = ctx.createGain(); mus.gain.value = 0.9; mus.connect(sortie); mus.connect(rev);
-    feu = ctx.createGain(); feu.gain.value = 0; feu.connect(sortie);
-    const len = ctx.sampleRate * 2; bruit = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = bruit.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    // le souffle grave du feu, en continu
-    const s = ctx.createBufferSource(); s.buffer = bruit; s.loop = true;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
-    const g = ctx.createGain(); g.gain.value = 0.5; s.connect(lp); lp.connect(g); g.connect(feu); s.start();
-  }
-  function piano(m, t, dur, v) {                       // piano électrique doux : une note grave, un timbre cloche qui s'éteint vite
-    const f = hz(m), g = ctx.createGain(), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2300;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-    [[1, 1, 0], [2, 0.22, 3], [4, 0.05, -4]].forEach(([k, a, det]) => {
-      const o = ctx.createOscillator(), og = ctx.createGain(); o.type = k === 1 ? 'triangle' : 'sine'; o.frequency.value = f * k; o.detune.value = det; og.gain.value = a;
-      o.connect(og); og.connect(g); o.start(t); o.stop(t + dur + 0.1);
-    });
-    g.connect(lp); lp.connect(mus);
-  }
-  function basse(m, t, dur, v) {
-    const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter(); o.type = 'sine'; o.frequency.value = hz(m); lp.type = 'lowpass'; lp.frequency.value = 520;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(lp); lp.connect(mus); o.start(t); o.stop(t + dur + 0.1);
-  }
-  function balai(t, v) {                               // un balai sur la caisse claire : du bruit filtré, très court
-    const s = ctx.createBufferSource(); s.buffer = bruit; const hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 6200; hp.Q.value = 0.7;
-    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.12);
-    s.connect(hp); hp.connect(g); g.connect(mus); s.start(t, Math.random()); s.stop(t + 0.15);
-  }
-  function mesure(b) {                                 // une mesure (4 temps) de la grille
-    const c = ACC[Math.floor(battement / 4) % ACC.length], t0 = prochain, hum = () => (Math.random() - 0.5) * 0.012;
-    for (let i = 0; i < 4; i++) {
-      const t = t0 + i * T + (i % 2 ? 0 : 0);
-      basse(i % 2 ? c.b + 7 : c.b, t + hum(), T * 0.95, 0.15);
-      if (i === 1 || i === 3) balai(t, 0.022);
-      balai(t + T * 0.5 + SWING * 0.5, 0.01);
-    }
-    c.a.forEach((m, k) => piano(m, t0 + k * 0.02 + hum(), T * 3.2, 0.032));                          // l'accord, tenu
-    if (Math.random() < 0.8) c.a.slice(1).forEach((m, k) => piano(m, t0 + T * 2.5 + SWING + k * 0.015, T * 1.1, 0.02));   // une petite relance
-    for (let i = 0; i < 2; i++) if (Math.random() < 0.55) piano(c.g[Math.floor(Math.random() * c.g.length)] + 12, t0 + T * (1 + i * 2) + SWING * (Math.random() < 0.5 ? 1 : 0), T * 1.6, 0.017);   // une note aiguë, de temps en temps
-  }
-  function planifie() {
-    while (prochain < ctx.currentTime + 1.4) { mesure(); prochain += 4 * T; battement += 4; }
-  }
-  function craque() {                                  // un petit claquement de bûche, à intervalle irrégulier
-    if (!actif) return;
-    if (volFeu > 0.02) {
-      const t = ctx.currentTime, s = ctx.createBufferSource(); s.buffer = bruit;
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900 + Math.random() * 4200; bp.Q.value = 1.2 + Math.random() * 3;
-      const g = ctx.createGain(), v = (Math.random() < 0.12 ? 0.9 : 0.28) * (0.4 + Math.random() * 0.6), dur = 0.012 + Math.random() * 0.06;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
-      s.connect(bp); bp.connect(g); g.connect(feu); s.start(t, Math.random() * 1.8); s.stop(t + dur + 0.05);
-    }
-    crepit = setTimeout(craque, 25 + Math.random() * 230);
+    sortie = ctx.createGain(); sortie.gain.value = 0; analyse = ctx.createAnalyser(); analyse.fftSize = 512;
+    sortie.connect(analyse); analyse.connect(ctx.destination);
+    jazz = piste('assets/son/jazz.mp3'); feu = piste('assets/son/feu.mp3');
+    gJazz = ctx.createGain(); gJazz.gain.value = 1.15; gFeu = ctx.createGain(); gFeu.gain.value = 0;
+    ctx.createMediaElementSource(jazz).connect(gJazz); gJazz.connect(sortie);
+    ctx.createMediaElementSource(feu).connect(gFeu); gFeu.connect(sortie);
   }
   function lisse() {                                   // le volume du feu suit la position, sans à-coup
-    volFeu += (cibleFeu - volFeu) * 0.06; if (feu) feu.gain.value = volFeu * 0.8;
+    volFeu += (cibleFeu - volFeu) * 0.06; if (gFeu) gFeu.gain.value = volFeu * 3.2;
   }
   function active(oui) {
     actif = oui; bouton.setAttribute('aria-pressed', String(oui)); $('.son-txt', bouton).textContent = oui ? 'Couper l’ambiance sonore' : 'Activer l’ambiance sonore';
     if (oui) {
       if (!ctx) construit();
-      ctx.resume(); prochain = ctx.currentTime + 0.15; battement = 0;
-      sortie.gain.cancelScheduledValues(ctx.currentTime); sortie.gain.setTargetAtTime(0.85, ctx.currentTime, 1.2);
-      clearInterval(timer); timer = setInterval(() => { planifie(); lisse(); }, 100); planifie();
-      clearTimeout(crepit); craque();
+      ctx.resume(); jazz.play().catch(() => {}); feu.play().catch(() => {});
+      sortie.gain.cancelScheduledValues(ctx.currentTime); sortie.gain.setTargetAtTime(0.85, ctx.currentTime, 1.0);
+      clearInterval(timer); timer = setInterval(lisse, 100);
     } else if (ctx) {
       sortie.gain.cancelScheduledValues(ctx.currentTime); sortie.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
-      setTimeout(() => { if (!actif) { clearInterval(timer); clearTimeout(crepit); ctx.suspend(); } }, 1200);
+      setTimeout(() => { if (!actif) { clearInterval(timer); jazz.pause(); feu.pause(); } }, 1200);
     }
   }
   bouton.addEventListener('click', () => active(!actif));
-  document.addEventListener('visibilitychange', () => { if (!ctx || !actif) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
+  document.addEventListener('visibilitychange', () => { if (!ctx || !actif) return; if (document.hidden) { jazz.pause(); feu.pause(); } else { jazz.play().catch(() => {}); feu.play().catch(() => {}); } });
   return {
     proximite(p) { cibleFeu = clamp((p - (fin - 0.12)) / 0.1, 0, 1); },
     niveau() { if (!analyse) return -1; const d = new Uint8Array(analyse.fftSize); analyse.getByteTimeDomainData(d); let s = 0; for (const x of d) s += (x - 128) * (x - 128); return Math.sqrt(s / d.length) / 128; }
