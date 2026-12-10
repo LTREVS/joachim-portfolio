@@ -318,3 +318,11 @@ html.tel .plan-cases button{min-height:38px}
 .son[aria-pressed="true"] .barre-son{opacity:0}
 .son:focus-visible{outline:2px solid var(--texte);outline-offset:3px}
 html.tel .son{width:36px;height:36px}
+
+/* le bouton son porte son libellé écrit */
+.son{width:auto;height:38px;gap:10px;padding:0 16px 0 12px;border-radius:999px;display:inline-flex;align-items:center;margin-left:10px}
+.son-txt{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.son svg{flex:none}
+html.tel .liens .cta-nav{display:none}
+html.tel .son{width:auto;height:36px;margin-left:0;padding:0 12px 0 10px;gap:8px}
+html.tel .son-txt{font-size:10px;letter-spacing:.06em}

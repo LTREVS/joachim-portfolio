@@ -27,7 +27,7 @@ appliqueMode();
 /* ------------------------------------------------------------------ */
 /* LE PARCOURS */
 const section = $('.balade'), scene = $('.scene');
-const DEBUT = 0.30, PAS = 0.19;                      // le premier mur commence à 0.30, puis un mur tous les 0.19
+const DEBUT = 0.28, PAS = 0.23;                      // le premier mur commence à 0.30, puis un mur tous les 0.19
 const FILM_FIN = 0.235;                              // le film de la porte occupe le début du parcours
 const debutMur = (i) => DEBUT + i * PAS;
 const NB = D.murs.length;
@@ -38,12 +38,12 @@ const sDernier = debutMur(NB - 1);
 // Arrivée devant un mur : la caméra tourne vers la droite. La galerie part à gauche en pivotant,
 // le mur arrive de la droite en se redressant. Le fondu est court, c'est le mouvement qui fait la transition.
 const TOUR = [1.22, -9, 7];                          // galerie quand la caméra regarde le mur
-const tourne = (s) => [[s - 0.002, 1, 1, 0, 0], [s + 0.045, 1, ...TOUR], [s + 0.15, 1, ...TOUR], [s + 0.185, 1, 1, 0, 0]];
+const tourne = (s, e = 1) => [[s - 0.002, 1, e, 0, 0], [s + 0.045, 1, ...TOUR], [s + 0.15, 1, ...TOUR], [s + 0.185, 1, 1, 0, 0]];
 const CLES = {
   porte: [[0, 1, 1], [FILM_FIN, 1, 1], [FILM_FIN + 0.02, 0, 1]],
   marche: [[FILM_FIN - 0.005, 0, 1, 0, 0], [FILM_FIN + 0.01, 1, 1, 0, 0]]
-    .concat(...D.murs.slice(0, -1).map((m, i) => tourne(debutMur(i))))
-    .concat([[sDernier - 0.002, 1, 1, 0, 0], [sDernier + 0.045, 1, ...TOUR], [sDernier + 0.16, 1, ...TOUR], [sDernier + 0.17, 0, ...TOUR]]),
+    .concat(...D.murs.slice(0, -1).map((m, i) => tourne(debutMur(i), i ? 1.07 : 1)))
+    .concat([[sDernier - 0.002, 1, NB > 1 ? 1.07 : 1, 0, 0], [sDernier + 0.045, 1, ...TOUR], [sDernier + 0.16, 1, ...TOUR], [sDernier + 0.17, 0, ...TOUR]]),
   arrivee: [[sDernier + 0.13, 0, ...TOUR], [sDernier + 0.15, 1, ...TOUR], [sDernier + 0.185, 1, 1, 0, 0], [1, 1, 1, 0, 0]],
   salon: [[fin - 0.005, 0, 1], [fin + 0.01, 1, 1], [1, 1, 1]]
 };
@@ -61,7 +61,7 @@ const ORIGINES = {};
    segs : [p début, p fin, temps début (s), temps fin (s)] ; entre deux tronçons le film reste immobile. */
 const FILMS = [
   { nom: 'porte', segs: [[0, FILM_FIN, 0, 8]] },
-  { nom: 'marche', segs: [[FILM_FIN + 0.01, DEBUT, 0, 2]].concat(D.murs.slice(1).map((m, i) => [debutMur(i) + 0.15, debutMur(i + 1), 2 * (i + 1), 2 * (i + 2)])) },
+  { nom: 'marche', segs: [[FILM_FIN + 0.01, DEBUT, 0, 1.8]].concat(D.murs.slice(1).map((m, i) => [debutMur(i) + 0.16, debutMur(i + 1) + 0.01, 1.8 + 2.1 * i, 1.8 + 2.1 * (i + 1)])) },
   { nom: 'arrivee', segs: [[sDernier + 0.15, fin, 2.1, 6]] }
 ].map((f) => ({ ...f, v: $(`.plan[data-plan="${f.nom}"] video.film`), pret: false }));
 function chargeFilm(f, url) {
@@ -304,7 +304,7 @@ const Son = (() => {
     volFeu += (cibleFeu - volFeu) * 0.06; if (feu) feu.gain.value = volFeu * 0.8;
   }
   function active(oui) {
-    actif = oui; bouton.setAttribute('aria-pressed', String(oui)); bouton.setAttribute('aria-label', oui ? 'Couper l’ambiance sonore' : 'Activer l’ambiance sonore');
+    actif = oui; bouton.setAttribute('aria-pressed', String(oui)); $('.son-txt', bouton).textContent = oui ? 'Couper l’ambiance sonore' : 'Activer l’ambiance sonore';
     if (oui) {
       if (!ctx) construit();
       ctx.resume(); prochain = ctx.currentTime + 0.15; battement = 0;
@@ -332,7 +332,7 @@ const TRONCONS = [[DEBUT, 1520]];
 D.murs.forEach((m, i) => {
   const s = debutMur(i);
   TRONCONS.push([s + 0.045, 2000], [s + 0.15, 780]);   // arrivée devant le mur, puis arrêt face au mur
-  if (i < NB - 1) TRONCONS.push([s + PAS, 3000]);      // retour dans la galerie, vers le mur suivant
+  if (i < NB - 1) TRONCONS.push([s + PAS, 2600]);      // retour dans la galerie, vers le mur suivant
 });
 TRONCONS.push([1, 1600]);
 const POINTS = [[0, 0]];                               // [vh de scroll, progression]
