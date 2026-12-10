@@ -322,7 +322,7 @@ function tick(t) {
 function reveille() { if (rafId === null && !root.classList.contains('fixe')) rafId = requestAnimationFrame(tick); }
 addEventListener('scroll', () => { cible = progression(); reveille(); }, { passive: true });
 addEventListener('resize', () => { appliqueMode(); cible = progression(); reveille(); });
-mqMouv.addEventListener('change', appliqueMode);
+if (mqMouv.addEventListener) mqMouv.addEventListener('change', appliqueMode); else if (mqMouv.addListener) mqMouv.addListener(appliqueMode);   // Safari avant 14
 cible = vue = progression(); rend(vue);
 // le film ne se charge que sur grand écran, version légère puis pleine qualité (sauf économie de données)
 if (!root.classList.contains('fixe')) {
