@@ -9,14 +9,14 @@ window.J = {
     { id: 'long', nav: 'Formats longs', titre: 'En horizontal', fond: 'mur-d', h: 23, places: [[37.4, 36.5], [62.6, 38], [50, 64]] }
   ],
   projets: [
-    { id: 'reel-thibault', mur: 'reels', titre: 'Reel personal branding', ratio: 9 / 16 },
-    { id: 'reel-lmor', mur: 'reels', titre: 'Reel', ratio: 9 / 16 },
-    { id: 'reel-mathieu', mur: 'reels', titre: 'Reel', ratio: 9 / 16 },
-    { id: 'ad-alec', mur: 'ads', titre: 'Ad', credit: 'Rushs : Alec Henry', ratio: 4 / 5 },
-    { id: 'ad-learn-immo', mur: 'ads', titre: 'Ad', ratio: 9 / 16 },
-    { id: 'ad-medhi', mur: 'ads', titre: 'Ad', ratio: 9 / 16 },
-    { id: 'social-club', mur: 'long', titre: 'Intro vidéo', credit: 'Pour Le Social Club', ratio: 16 / 9 },
-    { id: 'video-harry', mur: 'long', titre: 'Vidéo YouTube', credit: 'Rushs : Harry JMG', ratio: 16 / 9, extrait: true },
-    { id: 'trailer-million', mur: 'long', titre: 'Trailer de podcast', ratio: 16 / 9 }
+    { id: 'reel-thibault', mur: 'reels', titre: 'Réel personal brand thibault', ratio: 9 / 16 },
+    { id: 'reel-lmor', mur: 'reels', titre: 'Réel lmor', ratio: 9 / 16 },
+    { id: 'reel-mathieu', mur: 'reels', titre: 'Réel Mathieu Jacquemoud', ratio: 9 / 16 },
+    { id: 'ad-alec', mur: 'ads', titre: 'Ads alec henry', credit: 'Rushs : Alec Henry', ratio: 4 / 5 },
+    { id: 'ad-learn-immo', mur: 'ads', titre: 'Ads learn immo', ratio: 9 / 16 },
+    { id: 'ad-medhi', mur: 'ads', titre: 'ADS medhi subconscient', ratio: 9 / 16 },
+    { id: 'social-club', mur: 'long', titre: 'Intro social club', credit: 'Pour Le Social Club', ratio: 16 / 9 },
+    { id: 'video-harry', mur: 'long', titre: 'Vidéo Harry Jmg', credit: 'Rushs : Harry JMG', ratio: 16 / 9, extrait: true },
+    { id: 'trailer-million', mur: 'long', titre: 'Trailer podcast le million ou rien', ratio: 16 / 9 }
   ]
 };
