@@ -295,8 +295,8 @@ html.tel .cartel{display:none}
 .plan-cases button:hover{color:var(--texte);background:rgba(243,233,216,.08)}
 .plan-cases button.actif{color:var(--accent-vif)}
 @media (pointer:coarse){.plan-cases button{min-height:44px}}
-html.tel .carte-plan{left:16px;right:16px;bottom:10px;width:auto;padding:4px 10px 0;border-radius:12px;-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(12,9,7,.74)}
-html.tel .plan-titre span{display:none}
+html.tel .carte-plan{left:16px;right:16px;top:22.5%;bottom:auto;width:auto;padding:4px 10px 0;border-radius:12px;-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(12,9,7,.74)}
+html.tel .plan-titre{display:none}
 html.tel .plan-trace{margin-top:20px}
 html.tel .plan-cases button{min-height:30px}
 @media (max-height:560px){.plan-titre span{display:none}}

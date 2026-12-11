@@ -12,7 +12,7 @@ window.J = {
     { id: 'reel-thibault', mur: 'reels', titre: 'Réel personal brand thibault', ratio: 9 / 16 },
     { id: 'reel-lmor', mur: 'reels', titre: 'Réel lmor', ratio: 9 / 16 },
     { id: 'reel-mathieu', mur: 'reels', titre: 'Réel Mathieu Jacquemoud', ratio: 9 / 16 },
-    { id: 'ad-alec', mur: 'ads', titre: 'Ads alec henry', credit: 'Alec Henry', ratio: 4 / 5 },
+    { id: 'ad-alec', mur: 'ads', titre: 'Ads alec henry', ratio: 4 / 5 },
     { id: 'ad-learn-immo', mur: 'ads', titre: 'Ads learn immo', ratio: 9 / 16 },
     { id: 'ad-medhi', mur: 'ads', titre: 'ADS medhi subconscient', ratio: 9 / 16 },
     { id: 'social-club', mur: 'long', titre: 'Intro social club', credit: 'Pour Le Social Club', ratio: 16 / 9 },

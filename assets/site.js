@@ -68,9 +68,20 @@ function chargeFilm(f, url) {
   return fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }).then((b) => new Promise((ok) => {
     const t = f.v.currentTime || 0;
     f.v.preload = 'auto'; f.v.muted = true; f.v.src = URL.createObjectURL(b);
-    f.v.addEventListener('loadeddata', () => { f.v.pause(); f.v.currentTime = t; f.pret = true; f.v.classList.add('pret'); reveille(); ok(); }, { once: true });
+    f.v.addEventListener('loadeddata', () => { f.v.pause(); f.v.currentTime = t; f.pret = true; f.v.classList.add('pret'); f.amorce = false; if (geste) amorceFilms(); reveille(); ok(); }, { once: true });
   }));
 }
+/* iPhone : une vidéo n'affiche ses images pilotées au scroll qu'après un premier "play" autorisé par un geste du visiteur.
+   Au premier toucher on amorce chaque film (lecture muette puis pause immédiate). */
+let geste = false;
+function amorceFilms() {
+  geste = true;
+  for (const f of FILMS) {
+    const v = f.v; if (!f.pret || f.amorce) continue; f.amorce = true;
+    const t = v.currentTime, p = v.play(); if (p && p.then) p.then(() => { v.pause(); v.currentTime = t; }).catch(() => { f.amorce = false; });
+  }
+}
+['touchstart', 'touchend', 'pointerdown', 'keydown'].forEach((n) => addEventListener(n, amorceFilms, { passive: true }));
 function tempsFilm(f, p) {
   const d = f.v.duration - 0.05, k = d / f.segs[f.segs.length - 1][3];
   let t = f.segs[0][2];
@@ -114,8 +125,9 @@ const murs = D.murs.map((m, i) => {
   let x = (m.cx || 50) - total / 2;
   const vert = items.length > 0 && items[0].ratio <= 1;
   const telPlace = (k) => {                          // % de l'écran debout : verticales sur 2 colonnes, horizontales empilées
-    if (vert) { const rang = Math.floor(k / 2), seul = items.length % 2 && k === items.length - 1; return { x: seul ? 50 : (k % 2 ? 71 : 29), y: 33 + rang * 31 + (k % 2 && !seul ? 3 : 0), w: 33 }; }
-    return { x: k % 2 ? 54 : 46, y: 30 + k * 21, w: 72 };
+    // tout reste dans les ~72 % du haut de l'écran : sur iPhone la barre Safari flottante recouvre le bas de la page
+    if (vert) { const n = items.length; return { x: 100 * (k + 0.5) / n, y: 46 + (k % 2 ? 6 : 0), w: Math.min(30, 94 / n) }; }
+    return { x: k % 2 ? 53 : 47, y: 39 + k * 13.2, w: 48 };
   };
   const cadres = items.map((p, k) => {
     const b = document.createElement('button');
