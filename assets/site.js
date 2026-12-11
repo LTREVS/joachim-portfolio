@@ -418,9 +418,17 @@ const Fiche = (() => {
 })();
 
 /* ------------------------------------------------------------------ */
-/* FORMULAIRE : pas encore branché, on le dit honnêtement */
+/* FORMULAIRE : le message part sur WhatsApp, prêt à envoyer (comme sur le portfolio de Louis) */
+const WHATSAPP = '33749600068';
 $('.formulaire').addEventListener('submit', (e) => {
   e.preventDefault();
-  $('.retour').textContent = 'Le formulaire n’est pas encore branché. Il le sera très vite.';
+  const f = e.currentTarget, retour = $('.retour', f);
+  const prenom = f.elements.prenom.value.trim(), message = f.elements.message.value.trim(), mail = f.elements.email.value.trim();
+  const besoins = $$('input[name="besoin"]:checked', f).map((c) => c.value);
+  if (!prenom || !message) { retour.textContent = 'Il manque ton prénom ou ton message.'; return; }
+  const texte = `Bonjour Joachim, c’est ${prenom}.` + (besoins.length ? `\nJ’ai besoin de : ${besoins.join(', ')}.` : '') + `\n\n${message}` + (mail ? `\n\nMon e-mail : ${mail}` : '');
+  const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texte)}`;
+  retour.innerHTML = `WhatsApp s’ouvre avec ton message prêt à envoyer. Rien ne s’ouvre ? <a href="${url}" target="_blank" rel="noopener">Clique ici</a>.`;
+  if (!window.open(url, '_blank', 'noopener')) location.href = url;
 });
 })();
