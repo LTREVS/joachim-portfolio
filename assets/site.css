@@ -37,6 +37,8 @@ a{color:inherit}
 .plan>video.film.pret{opacity:1}
 .plan>canvas.suite{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .plan>canvas.suite.pret{opacity:1}
+.voile-porte{position:absolute;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 14px);z-index:20;transform:translateX(-50%);white-space:nowrap;padding:10px 16px;border-radius:999px;background:rgba(12,9,7,.86);border:1px solid rgba(232,200,140,.4);font:500 11px/1 var(--mono);letter-spacing:.08em;color:var(--texte)}
+.voile-porte[hidden]{display:none}
 /* boîte 16:9 qui couvre l'écran : les cadres HTML restent calés sur l'image */
 .plan>img,.mur .boite{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%);object-fit:cover}
 .voile-bas{position:absolute;inset:auto 0 0 0;height:22vh;background:linear-gradient(to top,rgba(14,11,9,.55),rgba(14,11,9,0));pointer-events:none;z-index:5}

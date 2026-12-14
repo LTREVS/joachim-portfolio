@@ -64,24 +64,27 @@ const FILMS = [
   { nom: 'marche', segs: [[FILM_FIN + 0.01, DEBUT, 0, 1.8]].concat(D.murs.slice(1).map((m, i) => [debutMur(i) + 0.16, debutMur(i + 1) + 0.01, 1.8 + 2.1 * i, 1.8 + 2.1 * (i + 1)])) },
   { nom: 'arrivee', segs: [[sDernier + 0.15, fin, 1.1, 6]] }
 ].map((f) => ({ ...f, v: $(`.plan[data-plan="${f.nom}"] video.film`), pret: false }));
+/* Mêmes précautions que sur louisclement.site : Safari sur iPhone ne décode aucune image tant que la vidéo n'a pas été lancée
+   une fois (on la lance muette puis pause), et il arrive que la fin d'un saut ne soit jamais signalée. */
+const TACTILE = matchMedia('(pointer: coarse)').matches;
+function deverrouilleFilm(v) {
+  const p = v.play(); return p && p.then ? p.then(() => v.pause()) : Promise.resolve();
+}
 function chargeFilm(f, url) {
   return fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }).then((b) => new Promise((ok) => {
-    const t = f.v.currentTime || 0;
-    f.v.preload = 'auto'; f.v.muted = true; f.v.src = URL.createObjectURL(b);
-    f.v.addEventListener('loadeddata', () => { f.v.pause(); f.v.currentTime = t; f.pret = true; f.v.classList.add('pret'); f.amorce = false; if (geste) amorceFilms(); reveille(); ok(); }, { once: true });
+    const v = f.v, t = v.currentTime || 0;
+    let fini = false;
+    const pret = () => { if (fini || v.readyState < 1) return; fini = true; v.pause(); v.currentTime = t; f.saut = 0; f.pret = true; v.classList.add('pret'); reveille(); ok(); };
+    v.preload = 'auto'; v.muted = true; v.playsInline = true; v.setAttribute('webkit-playsinline', '');
+    v.addEventListener('loadeddata', pret, { once: true }); v.addEventListener('canplay', pret, { once: true });
+    v.src = URL.createObjectURL(b); v.load();
+    if (TACTILE) { deverrouilleFilm(v).then(pret).catch(() => {}); setTimeout(() => { pret(); ok(); }, 7000); }
   }));
 }
-/* iPhone : une vidéo n'affiche ses images pilotées au scroll qu'après un premier "play" autorisé par un geste du visiteur.
-   Au premier toucher on amorce chaque film (lecture muette puis pause immédiate). */
-let geste = false;
-function amorceFilms() {
-  geste = true;
-  for (const f of FILMS) {
-    const v = f.v; if (!f.pret || f.amorce) continue; f.amorce = true;
-    const t = v.currentTime, p = v.play(); if (p && p.then) p.then(() => { v.pause(); v.currentTime = t; reveille(); }).catch(() => { f.amorce = false; });
-  }
-}
-['touchstart', 'touchend', 'pointerdown', 'keydown'].forEach((n) => addEventListener(n, amorceFilms, { passive: true }));
+// si le téléphone a refusé le lancement (mode économie d'énergie), le premier toucher déverrouille les films
+if (TACTILE) ['touchstart', 'touchend'].forEach((n) => addEventListener(n, () => {
+  for (const f of FILMS) { const v = f.v; if (v.src && v.paused && v.readyState < 2) deverrouilleFilm(v).then(reveille).catch(() => {}); }
+}, { passive: true }));
 function tempsFilm(f, p) {
   const d = f.v.duration - 0.05, k = d / f.segs[f.segs.length - 1][3];
   let t = f.segs[0][2];
@@ -91,6 +94,20 @@ function tempsFilm(f, p) {
 /* Porte sur téléphone : une suite d'images au lieu d'un film. Safari laisse souvent la vidéo figée sur sa première image,
    alors qu'une image dessinée au scroll s'affiche partout (même en mode économie d'énergie). */
 let porteTel = null;
+function voile() {
+  // comme sur louisclement.site : sur téléphone, on retient le défilement le temps que la porte soit chargée (8 s au plus)
+  if (scrollY > innerHeight * 0.4 || location.hash.length > 1) return;
+  const el = document.createElement('p'); el.className = 'voile-porte'; el.setAttribute('role', 'status'); el.textContent = 'Un instant, la porte arrive';
+  $('.scene').appendChild(el);
+  const retient = (e) => { if (e.cancelable) e.preventDefault(); };
+  addEventListener('touchmove', retient, { passive: false });
+  const t0 = performance.now();
+  const veille = setInterval(() => {
+    const n = porteTel ? porteTel.images.filter(Boolean).length : 0;
+    el.textContent = `Un instant, la porte arrive ${Math.round(n / 97 * 100)} %`;
+    if (n >= 97 || performance.now() - t0 > 8000) { clearInterval(veille); removeEventListener('touchmove', retient); el.hidden = true; }
+  }, 150);
+}
 function chargePorteTel() {
   const toile = document.createElement('canvas'); toile.className = 'suite'; toile.width = 608; toile.height = 1080; toile.setAttribute('aria-hidden', 'true');
   $('.plan[data-plan="porte"]').appendChild(toile);
@@ -118,7 +135,8 @@ function majFilm(p) {
     if (!f.pret || !f.v.duration) continue;
     const voulu = tempsFilm(f, p);
     if (Math.abs(f.v.currentTime - voulu) < 1 / 48) continue;
-    if (!f.v.seeking) f.v.currentTime = voulu;
+    // garde-fou : au bout de 300 ms sans nouvelle de Safari on relance le saut, sinon le film resterait figé
+    if (!f.v.seeking || performance.now() - f.saut > 300) { f.v.currentTime = voulu; f.saut = performance.now(); }
     encore = true;                                   // il reste du chemin : on garde la boucle éveillée
   }
   return encore;
@@ -339,10 +357,13 @@ function rend(p) {
       if (!actif) { w.el.classList.remove('survol'); w.cadres.forEach((c) => c.classList.remove('dessus')); cartel.classList.remove('on'); }
       liensMur[i] && liensMur[i].classList.toggle('ici', actif);
     }
-    const proche = p > w.s - 0.1 && p < w.s + 0.2;
+    // montages en boucle : sur téléphone, seulement face au mur (les iPhone décodent peu de vidéos à la fois)
+    const tel = root.classList.contains('tel');
+    const proche = tel ? p > w.s + 0.03 && p < w.s + 0.17 : p > w.s - 0.1 && p < w.s + 0.2;
     w.cadres.forEach((c) => {
       const v = $('video', c);
       if (proche) { if (!v.src) { v.preload = 'auto'; v.src = v.dataset.src; } if (v.paused) v.play().catch(() => {}); }
+      else if (tel && v.getAttribute('src')) { v.pause(); v.removeAttribute('src'); v.load(); v.classList.remove('pret'); }   // libère le décodeur quand on s'éloigne
       else if (!v.paused) v.pause();
     });
   });
@@ -373,7 +394,9 @@ if (!root.classList.contains('fixe')) {
   (debout ? chargePorteTel() : chargeFilm(fp, `assets/porte-scrub${L}.mp4`).catch(() => {}))
     .then(() => chargeFilm(fm, `assets/marche-scrub${L}.mp4`).catch(() => {}))
     .then(() => chargeFilm(fa, `assets/arrivee-scrub${L}.mp4`).catch(() => {}))
+    .then(() => { if (debout) $$('.mur img').forEach((im) => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); }); })   // murs prêts avant d'y arriver
     .then(() => hd(fp)).then(() => hd(fm)).then(() => hd(fa));
+  if (debout) voile();
 }
 
 /* Aller à un mur : fondu, saut, fondu (jamais de défilement en accéléré) */
