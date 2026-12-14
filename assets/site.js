@@ -218,7 +218,7 @@ function majPlan(p) {
 }
 D.murs.concat([{ nav: 'Salon' }]).forEach((m, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.textContent = m.nav; b.setAttribute('aria-label', 'Aller : ' + m.nav);
-  b.addEventListener('click', () => sauteVers(yPour(i < NB ? debutMur(i) + 0.06 : 0.99)));
+  b.addEventListener('click', () => { if (parEtapes()) sauteVers(yPour(ARRETS[i + 1])); else sauteVers(yPour(i < NB ? debutMur(i) + 0.06 : 0.99)); });
   planCases.appendChild(b);
 });
 
@@ -255,7 +255,7 @@ const Son = (() => {
     ctx.createMediaElementSource(feu).connect(gFeu); gFeu.connect(sortie);
   }
   function lisse() {                                   // le volume du feu suit la position, sans à-coup
-    volFeu += (cibleFeu - volFeu) * 0.06; if (gFeu) gFeu.gain.value = volFeu * 2.4;
+    volFeu += (cibleFeu - volFeu) * 0.06; if (gFeu) gFeu.gain.value = volFeu * 1.6;
   }
   function active(oui) {
     actif = oui; bouton.setAttribute('aria-pressed', String(oui)); $('.son-txt', bouton).textContent = oui ? 'Couper l’ambiance sonore' : 'Activer l’ambiance sonore';
@@ -278,6 +278,9 @@ const Son = (() => {
 })();
 window.__son = Son;
 
+const suite = document.createElement('button');
+suite.type = 'button'; suite.className = 'suite-etape'; suite.textContent = 'Continuer';
+$('.scene', section).appendChild(suite);
 let cible = 0, vue = 0, rafId = null, dernier = 0;
 /* Longueur de scroll de chaque tronçon : [fin du tronçon en progression, vh de scroll par unité de progression].
    Entre les murs on défile court ; l'arrivée au salon garde sa lenteur. */
@@ -344,7 +347,7 @@ function rend(p) {
     });
   });
   jauge.style.transform = `scaleX(${p.toFixed(4)})`;
-  majPlan(p); majFeu(p > fin - 0.012); Son.proximite(p);
+  majPlan(p); majSuite(p); majFeu(p > fin - 0.012); Son.proximite(p);
   return encore;
 }
 function tick(t) {
@@ -380,6 +383,60 @@ function sauteVers(y) {
   rideau.classList.add('on');
   setTimeout(() => { scrollTo({ top: y, behavior: 'instant' }); cible = vue = progression(); rend(vue); requestAnimationFrame(() => rideau.classList.remove('on')); }, 460);
 }
+/* ------------------------------------------------------------------ */
+/* TÉLÉPHONE : un geste = une section. La page avance seule jusqu'à l'arrêt suivant : l'entrée, chaque mur, le salon.
+   Après le salon (et sur ordinateur), le défilement reste normal. */
+const ESSAI = new URLSearchParams(location.search).has('etapes');   // à l'essai : actif seulement avec ?etapes=1 dans l'adresse
+function parEtapes() { return ESSAI && root.classList.contains('tel') && !root.classList.contains('fixe'); }
+const ARRETS = [0].concat(D.murs.map((m, i) => debutMur(i) + 0.09), [1]);
+let trajet = null;
+const pIci = () => progression();
+function vaA(p) {
+  cancelAnimationFrame(trajet);
+  const u0 = interpole(pIci(), 1, 0), u1 = interpole(p, 1, 0);
+  const pixels = Math.abs(u1 - u0) / COURSE * (section.offsetHeight - innerHeight);
+  const duree = mqMouv.matches ? 1 : clamp(pixels / innerHeight * 300, 1600, 4200);
+  let t0 = null;
+  const pas = (t) => {
+    if (t0 === null) t0 = t;
+    const k = clamp((t - t0) / duree, 0, 1), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+    const haut = section.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: haut + (u0 + (u1 - u0) * e) / COURSE * (section.offsetHeight - innerHeight), behavior: 'instant' });
+    trajet = k < 1 ? requestAnimationFrame(pas) : null;
+  };
+  trajet = requestAnimationFrame(pas);
+}
+let but = 0;
+function etape(sens) {
+  const ref = trajet !== null ? but : pIci();           // un second geste pendant le trajet vise l'arrêt d'après
+  const p = sens > 0 ? ARRETS.find((a) => a > ref + 0.01) : [...ARRETS].reverse().find((a) => a < ref - 0.01);
+  if (p === undefined) return;
+  but = p; vaA(p);
+}
+suite.addEventListener('click', () => etape(1));
+root.classList.toggle('etapes', ESSAI);
+if (parEtapes() && $('.indice')) $('.indice').textContent = 'Glisse pour entrer';
+let doigt = null;
+addEventListener('touchstart', (e) => {
+  doigt = e.touches.length === 1 && parEtapes() && !e.target.closest('dialog') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, pris: null } : null;
+}, { passive: true });
+addEventListener('touchmove', (e) => {
+  if (!doigt || e.touches.length !== 1) return;
+  const dx = e.touches[0].clientX - doigt.x, dy = e.touches[0].clientY - doigt.y;
+  if (doigt.pris === null) {
+    const fin_ = yPour(1), avance = dy < 0;
+    const libre = Math.abs(dx) > Math.abs(dy) || scrollY > fin_ + 4 || (avance && scrollY >= fin_ - 4) || (!avance && pIci() < 0.002);
+    doigt.pris = !libre;
+  }
+  if (doigt.pris && e.cancelable) e.preventDefault();
+}, { passive: false });
+addEventListener('touchend', (e) => {
+  if (!doigt || !doigt.pris) return;
+  const dy = e.changedTouches[0].clientY - doigt.y; doigt = null;
+  if (Math.abs(dy) > 30) etape(dy < 0 ? 1 : -1);
+});
+function majSuite(p) { suite.classList.toggle('on', p > 0.12 && p < 0.97); }
+
 const nav = $('.liens'), ctaNav = $('.cta-nav');
 D.murs.forEach((m, i) => {
   const a = document.createElement('a'); a.href = '#mur-' + m.id; a.textContent = m.nav;
