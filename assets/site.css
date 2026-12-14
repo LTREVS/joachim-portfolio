@@ -311,6 +311,9 @@ html.tel.etapes .suite-etape.on{opacity:1;pointer-events:auto}
 
 /* ===== Le feu du salon ===== */
 .feu{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%);pointer-events:none}
+html.tel .feu{width:max(100%,177.78dvh);height:max(56.25vw,100%)}
+.feu .flammes{position:absolute;left:58.75%;top:53.148%;width:12.292%;height:6.111%;object-fit:fill;opacity:0;transition:opacity .5s}
+.feu .flammes.pret{opacity:1}
 .feu .lueur{position:absolute;left:44%;top:38%;width:42%;height:42%;opacity:var(--lueur,.9);
   background:radial-gradient(ellipse at 50% 62%,rgba(255,150,50,.2),rgba(255,120,30,.08) 45%,rgba(255,120,30,0) 72%)}
 

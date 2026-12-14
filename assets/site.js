@@ -168,8 +168,8 @@ const murs = D.murs.map((m, i) => {
   const vert = items.length > 0 && items[0].ratio <= 1;
   const telPlace = (k, p) => {                          // % de l'écran debout : verticales sur 2 colonnes, horizontales empilées
     // tout reste dans les ~72 % du haut de l'écran : sur iPhone la barre Safari flottante recouvre le bas de la page
-    if (vert) { const n = items.length; return { x: 100 * (k + 0.5) / n, y: 46 + (k % 2 ? 6 : 0), w: Math.min(30, 94 / n) }; }
-    return { x: k % 2 ? 53 : 47, y: 39 + k * 13.2, w: `min(48%, ${(p.ratio * 11.5).toFixed(1)}svh)` };   // hauteur bornée : pas de chevauchement sur écran court
+    if (vert) { const n = items.length; return { x: 50 + (k - (n - 1) / 2) * Math.min(31, 93 / n), y: 46 + (k % 2 ? 6 : 0), w: Math.min(26, 78 / n) }; }   // marge aux bords
+    return { x: 50, y: 33 + k * 19, w: `min(66%, ${(p.ratio * 17).toFixed(1)}svh)` };   // l'une sous l'autre : hauteur bornée à 17 %, un arrêt tous les 19 %, donc jamais superposées
   };
   const cadres = items.map((p, k) => {
     const b = document.createElement('button');
@@ -248,7 +248,14 @@ function dessineFeu(t) {
   feuPlan.style.setProperty('--lueur', (0.84 + 0.14 * Math.sin(t * 5.3) * Math.sin(t * 1.9 + 1)).toFixed(3));
 }
 function boucleFeu(ms) { dessineFeu(ms / 1000); feuId = requestAnimationFrame(boucleFeu); }
+/* Les flammes : une courte boucle filmée, cadrée exactement sur la cheminée de la photo. Elle n'apparaît qu'une fois en lecture,
+   sinon (économie d'énergie, animations réduites) la photo reste telle quelle. */
+const flammes = $('.flammes', feuPlan);
+flammes.muted = true;
+flammes.addEventListener('playing', () => flammes.classList.add('pret'));
 function majFeu(visible) {
+  if (visible && !mqMouv.matches) { if (flammes.paused) flammes.play().catch(() => {}); }
+  else if (!flammes.paused) flammes.pause();
   if (visible && feuId === null) { if (mqMouv.matches) dessineFeu(1.3); else feuId = requestAnimationFrame(boucleFeu); }
   else if (!visible && feuId !== null) { cancelAnimationFrame(feuId); feuId = null; }
 }
