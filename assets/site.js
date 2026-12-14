@@ -273,7 +273,7 @@ const Son = (() => {
     ctx.createMediaElementSource(feu).connect(gFeu); gFeu.connect(sortie);
   }
   function lisse() {                                   // le volume du feu suit la position, sans à-coup
-    volFeu += (cibleFeu - volFeu) * 0.06; if (gFeu) gFeu.gain.value = volFeu * 1.6;
+    volFeu += (cibleFeu - volFeu) * 0.06; if (gFeu) gFeu.gain.value = volFeu * 1.1;
   }
   function active(oui) {
     actif = oui; bouton.setAttribute('aria-pressed', String(oui)); $('.son-txt', bouton).textContent = oui ? 'Couper l’ambiance sonore' : 'Activer l’ambiance sonore';
