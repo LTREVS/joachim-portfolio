@@ -78,7 +78,7 @@ function amorceFilms() {
   geste = true;
   for (const f of FILMS) {
     const v = f.v; if (!f.pret || f.amorce) continue; f.amorce = true;
-    const t = v.currentTime, p = v.play(); if (p && p.then) p.then(() => { v.pause(); v.currentTime = t; }).catch(() => { f.amorce = false; });
+    const t = v.currentTime, p = v.play(); if (p && p.then) p.then(() => { v.pause(); v.currentTime = t; reveille(); }).catch(() => { f.amorce = false; });
   }
 }
 ['touchstart', 'touchend', 'pointerdown', 'keydown'].forEach((n) => addEventListener(n, amorceFilms, { passive: true }));
@@ -88,8 +88,32 @@ function tempsFilm(f, p) {
   for (const [p0, p1, t0, t1] of f.segs) { if (p >= p1) t = t1; else if (p > p0) { t = t0 + (t1 - t0) * (p - p0) / (p1 - p0); break; } else break; }
   return clamp(t * k, 0, d);
 }
+/* Porte sur téléphone : une suite d'images au lieu d'un film. Safari laisse souvent la vidéo figée sur sa première image,
+   alors qu'une image dessinée au scroll s'affiche partout (même en mode économie d'énergie). */
+let porteTel = null;
+function chargePorteTel() {
+  const toile = document.createElement('canvas'); toile.className = 'suite'; toile.width = 608; toile.height = 1080; toile.setAttribute('aria-hidden', 'true');
+  $('.plan[data-plan="porte"]').appendChild(toile);
+  porteTel = { toile, ctx: toile.getContext('2d'), vue: -1, images: [] };
+  return Promise.all(Array.from({ length: 97 }, (_, i) => new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => { porteTel.images[i] = im; reveille(); ok(); };
+    im.onerror = ok;
+    im.src = `assets/porte-tel/${String(i + 1).padStart(3, '0')}.jpg`;
+  })));
+}
+function majPorteTel(p) {
+  if (!porteTel) return;
+  let i = Math.round(clamp(p / FILM_FIN, 0, 1) * 96);
+  while (i > 0 && !porteTel.images[i]) i--;             // pas encore chargée : on montre la précédente
+  if (i === porteTel.vue || !porteTel.images[i]) return;
+  porteTel.vue = i;
+  porteTel.ctx.drawImage(porteTel.images[i], 0, 0, 608, 1080);
+  porteTel.toile.classList.add('pret');
+}
 function majFilm(p) {
   let encore = false;
+  majPorteTel(p);
   for (const f of FILMS) {
     if (!f.pret || !f.v.duration) continue;
     const voulu = tempsFilm(f, p);
@@ -124,10 +148,10 @@ const murs = D.murs.map((m, i) => {
   const total = larg.reduce((a, b) => a + b, 0) + (m.gap || 0) * (items.length - 1);
   let x = (m.cx || 50) - total / 2;
   const vert = items.length > 0 && items[0].ratio <= 1;
-  const telPlace = (k) => {                          // % de l'écran debout : verticales sur 2 colonnes, horizontales empilées
+  const telPlace = (k, p) => {                          // % de l'écran debout : verticales sur 2 colonnes, horizontales empilées
     // tout reste dans les ~72 % du haut de l'écran : sur iPhone la barre Safari flottante recouvre le bas de la page
     if (vert) { const n = items.length; return { x: 100 * (k + 0.5) / n, y: 46 + (k % 2 ? 6 : 0), w: Math.min(30, 94 / n) }; }
-    return { x: k % 2 ? 53 : 47, y: 39 + k * 13.2, w: 48 };
+    return { x: k % 2 ? 53 : 47, y: 39 + k * 13.2, w: `min(48%, ${(p.ratio * 11.5).toFixed(1)}svh)` };   // hauteur bornée : pas de chevauchement sur écran court
   };
   const cadres = items.map((p, k) => {
     const b = document.createElement('button');
@@ -136,8 +160,8 @@ const murs = D.murs.map((m, i) => {
     const decal = m.decal ?? 3;                      // accrochage en quinconce : un cadre plus haut, le suivant plus bas
     const place = m.places ? m.places[k] : [x + larg[k] / 2, m.cy + (k % 2 ? decal : -decal)];
     b.style.left = place[0] + '%'; b.style.top = place[1] + '%';
-    const tp = telPlace(k);
-    b.style.setProperty('--tl', tp.x + '%'); b.style.setProperty('--tt', tp.y + '%'); b.style.setProperty('--tw', tp.w + '%'); b.style.setProperty('--ra', String(p.ratio));
+    const tp = telPlace(k, p);
+    b.style.setProperty('--tl', tp.x + '%'); b.style.setProperty('--tt', tp.y + '%'); b.style.setProperty('--tw', typeof tp.w === 'number' ? tp.w + '%' : tp.w); b.style.setProperty('--ra', String(p.ratio));
     b.style.setProperty('--i', k);
     b.style.width = larg[k] + '%'; b.style.height = (m.h * 1) + '%';
     x += larg[k] + (m.gap || 0);
@@ -343,7 +367,7 @@ if (!root.classList.contains('fixe')) {
   const L = debout ? '-m' : '-l';
   const [fp, fm, fa] = FILMS;
   const hd = (f) => (econome ? null : chargeFilm(f, `assets/${f.nom}-scrub.mp4`).catch(() => {}));
-  chargeFilm(fp, `assets/porte-scrub${L}.mp4`).catch(() => {})
+  (debout ? chargePorteTel() : chargeFilm(fp, `assets/porte-scrub${L}.mp4`).catch(() => {}))
     .then(() => chargeFilm(fm, `assets/marche-scrub${L}.mp4`).catch(() => {}))
     .then(() => chargeFilm(fa, `assets/arrivee-scrub${L}.mp4`).catch(() => {}))
     .then(() => hd(fp)).then(() => hd(fm)).then(() => hd(fa));
