@@ -271,7 +271,9 @@ html.tel .plan>img,html.tel .plan>video.film,html.tel .mur .boite{left:0;top:0;w
 html.tel .cadre{left:var(--tl)!important;top:var(--tt)!important;width:var(--tw)!important;height:auto!important;aspect-ratio:var(--ra);border-radius:12px}
 html.tel .vignettes{gap:20px}
 html.tel .bande-hero{left:22px;right:22px;top:auto;bottom:11svh;transform:none;max-width:none}
-html.tel .bande-hero::before{inset:-45% -12% -22% -12%;background:linear-gradient(to top,rgba(10,8,6,.88),rgba(10,8,6,.55) 60%,rgba(10,8,6,0))}
+html.tel .bande-hero::before{inset:-45% -12% -40svh -12%;background:linear-gradient(to top,var(--canvas) 29svh,rgba(14,11,9,.86) 34svh,rgba(14,11,9,.55) 68%,rgba(14,11,9,0))}
+/* le bas de l'écran finit toujours dans le noir de la page : aucune coupure au-dessus de la barre Safari */
+html.tel .scene::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:15%;z-index:4;pointer-events:none;background:linear-gradient(to top,var(--canvas) 12%,rgba(14,11,9,.7) 50%,rgba(14,11,9,0))}
 html.tel .bande-hero h1{font-size:64px;margin:10px 0 14px}
 html.tel .bande-hero .sous{max-width:none}
 html.tel .bande-entre{top:72%;width:90vw}
