@@ -268,7 +268,7 @@ const liensMur = [];
 const Son = (() => {
   const bouton = $('.son');
   let ctx = null, sortie = null, analyse = null, jazz = null, feu = null, gJazz = null, gFeu = null, actif = false, timer = null;
-  let volFeu = 0, cibleFeu = 0;
+  let volFeu = 0, cibleFeu = 0, reprise = false;
   function piste(src) { const a = new Audio(src); a.loop = true; a.preload = 'auto'; a.crossOrigin = 'anonymous'; return a; }
   function construit() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -297,6 +297,9 @@ const Son = (() => {
   bouton.addEventListener('click', () => active(!actif));
   document.addEventListener('visibilitychange', () => { if (!ctx || !actif) return; if (document.hidden) { jazz.pause(); feu.pause(); } else { jazz.play().catch(() => {}); feu.play().catch(() => {}); } });
   return {
+    /* un montage s'ouvre : on coupe l'ambiance pour qu'on entende la vidéo, et on la relance à la fermeture si elle jouait */
+    suspend() { if (actif) { reprise = true; active(false); } },
+    reprend() { if (reprise) { reprise = false; active(true); } },
     proximite(p) { cibleFeu = clamp((p - (fin - 0.12)) / 0.1, 0, 1); },
     niveau() { if (!analyse) return -1; const d = new Uint8Array(analyse.fftSize); analyse.getByteTimeDomainData(d); let s = 0; for (const x of d) s += (x - 128) * (x - 128); return Math.sqrt(s / d.length) / 128; }
   };
@@ -534,10 +537,10 @@ const Fiche = (() => {
   function pas(k) { remplit(liste[(liste.indexOf(courant) + k + liste.length) % liste.length]); }
   $$('[data-pas]', d).forEach((b) => b.addEventListener('click', () => pas(+b.dataset.pas)));
   $('.fermer', d).addEventListener('click', () => d.close());
-  d.addEventListener('close', () => { if (!d.open) media.innerHTML = ''; });
+  d.addEventListener('close', () => { if (!d.open) media.innerHTML = ''; Son.reprend(); });
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   d.addEventListener('keydown', (e) => { if (e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowRight') pas(1); if (e.key === 'ArrowLeft') pas(-1); });
-  return { ouvre(p) { construit(p); d.showModal(); remplit(p); } };
+  return { ouvre(p) { Son.suspend(); construit(p); if (!d.open) d.showModal(); remplit(p); } };
 })();
 
 /* ------------------------------------------------------------------ */
