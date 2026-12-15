@@ -1,0 +1,23 @@
+/* Pages simples : mentions légales, confidentialité, 404 */
+.page-simple{min-height:100vh;display:flex;flex-direction:column}
+.entete{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:22px clamp(20px,5vw,72px);border-bottom:1px solid var(--ligne)}
+.entete .marque{font:600 28px/1 var(--serif);text-decoration:none}
+.entete .marque span{margin-left:10px;font:400 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--texte-2)}
+.entete a.retour{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);text-decoration:none}
+.page{flex:1;width:min(760px,100% - 40px);margin:0 auto;padding:56px 0 72px}
+.page-sur{font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.page h1{font:500 clamp(40px,7vw,64px)/1.05 var(--serif);margin:14px 0 12px}
+.page .lede{font-size:19px;color:var(--texte-2);margin-bottom:34px}
+.page section{padding:26px 0;border-top:1px solid var(--ligne)}
+.page h2{font:600 24px/1.2 var(--serif);margin-bottom:12px;color:var(--accent-vif)}
+.page p,.page li{color:var(--texte);margin-bottom:10px}
+.page ul{padding-left:1.2em}
+.page a{color:var(--accent-vif)}
+.a-confirmer{padding:0 .35em;border-radius:4px;background:rgba(217,162,95,.16);color:var(--accent-vif);font:400 .9em var(--mono)}
+.page-date{margin-top:20px;font:400 12px/1.4 var(--mono);color:var(--texte-2)}
+.page-404{padding-top:12vh}
+.page-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:24px}
+.page-actions a{display:inline-block;padding:14px 22px;border:1px solid var(--accent);border-radius:999px;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--texte)}
+.pied-simple{padding:26px clamp(20px,5vw,72px);border-top:1px solid var(--ligne);display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;font:400 12px/1.4 var(--mono);color:var(--texte-2)}
+.pied-simple ul{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none}
+.pied-simple a{color:var(--texte-2)}
