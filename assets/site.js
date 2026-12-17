@@ -169,7 +169,7 @@ const murs = D.murs.map((m, i) => {
   const telPlace = (k, p) => {                          // % de l'écran debout : verticales sur 2 colonnes, horizontales empilées
     // tout reste dans les ~72 % du haut de l'écran : sur iPhone la barre Safari flottante recouvre le bas de la page
     if (vert) { const n = items.length; return { x: 50 + (k - (n - 1) / 2) * Math.min(31, 93 / n), y: 46 + (k % 2 ? 6 : 0), w: Math.min(26, 78 / n) }; }   // marge aux bords
-    return { x: 50, y: 33 + k * 19, w: `min(66%, ${(p.ratio * 17).toFixed(1)}svh)` };   // l'une sous l'autre : hauteur bornée à 17 %, un arrêt tous les 19 %, donc jamais superposées
+    return { x: 50, y: 33 + k * 19, h: 15.5 };          // l'une sous l'autre : la hauteur (15,5 %) reste sous l'écart (19 %), donc jamais superposées
   };
   const cadres = items.map((p, k) => {
     const b = document.createElement('button');
@@ -179,7 +179,7 @@ const murs = D.murs.map((m, i) => {
     const place = m.places ? m.places[k] : [x + larg[k] / 2, m.cy + (k % 2 ? decal : -decal)];
     b.style.left = place[0] + '%'; b.style.top = place[1] + '%';
     const tp = telPlace(k, p);
-    b.style.setProperty('--tl', tp.x + '%'); b.style.setProperty('--tt', tp.y + '%'); b.style.setProperty('--tw', typeof tp.w === 'number' ? tp.w + '%' : tp.w); b.style.setProperty('--ra', String(p.ratio));
+    b.style.setProperty('--tl', tp.x + '%'); b.style.setProperty('--tt', tp.y + '%'); if (tp.h) { b.classList.add('plat'); b.style.setProperty('--th', tp.h + '%'); } else b.style.setProperty('--tw', tp.w + '%'); b.style.setProperty('--ra', String(p.ratio));
     b.style.setProperty('--i', k);
     b.style.width = larg[k] + '%'; b.style.height = (m.h * 1) + '%';
     x += larg[k] + (m.gap || 0);
@@ -305,6 +305,21 @@ const Son = (() => {
   };
 })();
 window.__son = Son;
+
+/* Petite bulle à l'arrivée : conseille d'activer l'ambiance. Elle se ferme seule, ou dès qu'on touche au son. */
+(() => {
+  const invite = $('.invite-son'); if (!invite) return;
+  let fin = null;
+  const ferme = () => { clearTimeout(fin); invite.classList.remove('vue'); setTimeout(() => { invite.hidden = true; }, 500); };
+  setTimeout(() => {
+    if ($('.son').getAttribute('aria-pressed') === 'true') return;
+    invite.hidden = false; void invite.offsetWidth; invite.classList.add('vue');
+    fin = setTimeout(ferme, 12000);
+  }, 1500);
+  $('.invite-oui', invite).addEventListener('click', () => $('.son').click());
+  $('.invite-non', invite).addEventListener('click', ferme);
+  $('.son').addEventListener('click', ferme);
+})();
 
 const suite = document.createElement('button');
 suite.type = 'button'; suite.className = 'suite-etape'; suite.textContent = 'Continuer';

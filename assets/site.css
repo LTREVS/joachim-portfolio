@@ -269,6 +269,7 @@ section.bloc{padding:clamp(72px,11vh,130px) 0;border-top:1px solid var(--ligne)}
 html.tel .scene{height:100vh;height:100svh;height:100dvh}
 html.tel .plan>img,html.tel .plan>video.film,html.tel .mur .boite{left:0;top:0;width:100%;height:100%;transform:none}
 html.tel .cadre{left:var(--tl)!important;top:var(--tt)!important;width:var(--tw)!important;height:auto!important;aspect-ratio:var(--ra);border-radius:12px}
+html.tel .cadre.plat{width:auto!important;height:var(--th)!important;max-width:66%}
 html.tel .vignettes{gap:20px}
 html.tel .bande-hero{left:22px;right:22px;top:auto;bottom:11svh;transform:none;max-width:none}
 html.tel .bande-hero::before{inset:-45% -12% -40svh -12%;background:linear-gradient(to top,var(--canvas) 29svh,rgba(14,11,9,.86) 34svh,rgba(14,11,9,.55) 68%,rgba(14,11,9,0))}
@@ -338,3 +339,13 @@ html.tel .son{width:36px;height:36px}
 html.tel .liens .cta-nav{display:none}
 html.tel .son{width:auto;height:36px;margin-left:0;padding:0 12px 0 10px;gap:8px}
 html.tel .son-txt{font-size:10px;letter-spacing:.06em}
+
+/* Bulle qui conseille l'ambiance sonore, sous le bouton haut-parleur */
+.invite-son{position:absolute;top:calc(var(--barre) - 2px);right:clamp(16px,3vw,40px);width:min(270px,calc(100vw - 32px));padding:14px 40px 14px 16px;background:var(--panel);border:1px solid var(--accent);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 18px rgba(255,138,38,.22);opacity:0;transform:translateY(-6px);transition:opacity .45s,transform .45s}
+.invite-son[hidden]{display:none}
+.invite-son.vue{opacity:1;transform:none}
+.invite-son::before{content:"";position:absolute;top:-6px;right:20px;width:10px;height:10px;background:var(--panel);border:solid var(--accent);border-width:1px 0 0 1px;transform:rotate(45deg)}
+.invite-son p{font:300 14px/1.45 var(--sans);color:var(--texte);margin-bottom:10px}
+.invite-oui{cursor:pointer;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--accent);color:var(--canvas);font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.invite-non{position:absolute;top:4px;right:4px;width:34px;height:34px;cursor:pointer;border:0;background:none;color:var(--texte-2);font:300 22px/1 var(--sans)}
+@media (prefers-reduced-motion:reduce){.invite-son{transition:none;transform:none}}

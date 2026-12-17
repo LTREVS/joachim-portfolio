@@ -20,7 +20,7 @@
 <link rel="preload" href="assets/polices/jost-normal-300-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/polices.css?v=46">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E0B09'/%3E%3Crect x='9' y='6' width='14' height='20' rx='1' fill='none' stroke='%23D9A25F' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/site.css?v=45">
+<link rel="stylesheet" href="assets/site.css?v=49">
 </head>
 <body>
 <a class="saut" href="#index">Aller aux montages</a>
@@ -39,6 +39,11 @@
       <span class="son-txt">Activer l’ambiance sonore</span>
     </button>
   </nav>
+  <div class="invite-son" role="region" aria-label="Ambiance sonore" hidden>
+    <p>La visite est plus belle avec le son.</p>
+    <button type="button" class="invite-oui">Activer l’ambiance</button>
+    <button type="button" class="invite-non" aria-label="Fermer">×</button>
+  </div>
 </header>
 
 <main id="haut">
@@ -201,6 +206,6 @@
 <div class="rideau" aria-hidden="true"></div>
 
 <script src="assets/data.js?v=45"></script>
-<script src="assets/site.js?v=47"></script>
+<script src="assets/site.js?v=49"></script>
 </body>
 </html>
