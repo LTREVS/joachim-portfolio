@@ -263,7 +263,7 @@ const liensMur = [];
 
 
 /* ------------------------------------------------------------------ */
-/* AMBIANCE SONORE : un jazz enjoué et le crépitement d'un vrai feu (fichiers dans assets/son/).
+/* AMBIANCE SONORE : la musique choisie (en boucle) et le crépitement d'un vrai feu (fichiers dans assets/son/).
    Rien ne démarre sans un clic sur le bouton haut-parleur. Le feu se fait entendre en arrivant dans le salon. */
 const Son = (() => {
   const bouton = $('.son');
@@ -274,8 +274,8 @@ const Son = (() => {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     sortie = ctx.createGain(); sortie.gain.value = 0; analyse = ctx.createAnalyser(); analyse.fftSize = 512;
     sortie.connect(analyse); analyse.connect(ctx.destination);
-    jazz = piste('assets/son/jazz.mp3'); feu = piste('assets/son/crepitement.mp3');
-    gJazz = ctx.createGain(); gJazz.gain.value = 1.15; gFeu = ctx.createGain(); gFeu.gain.value = 0;
+    jazz = piste('assets/son/ambiance.m4a'); feu = piste('assets/son/crepitement.mp3');
+    gJazz = ctx.createGain(); gJazz.gain.value = 0.22; gFeu = ctx.createGain(); gFeu.gain.value = 0;
     ctx.createMediaElementSource(jazz).connect(gJazz); gJazz.connect(sortie);
     ctx.createMediaElementSource(feu).connect(gFeu); gFeu.connect(sortie);
   }
