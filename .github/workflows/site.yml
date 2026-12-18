@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 * * * *'   # toutes les heures
+    # Toutes les 10 min : GitHub saute souvent des passages, c'est pour en garder au moins un par heure.
+    - cron: '3-59/10 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -72,8 +73,8 @@ jobs:
         if: steps.etat.outputs.publier == 'oui'
         uses: actions/deploy-pages@v4
 
-      # GitHub coupe les tâches horaires après 60 jours sans activité : on la réarme.
-      - name: Garder la vérification horaire active
+      # GitHub coupe les tâches programmées après 60 jours sans activité : on la réarme.
+      - name: Garder la vérification automatique active
         if: always()
         run: gh workflow enable site.yml || true
         env:
