@@ -1,0 +1,80 @@
+name: Publier le site (avec les vidéos du Drive)
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'   # toutes les heures
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    env:
+      DRIVE_FOLDER: ${{ secrets.DRIVE_FOLDER }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Outils de lecture du Drive
+        run: pip install --quiet 'gdown==5.2.0'
+
+      - name: Lire le dossier Drive
+        run: python3 .sync/sync.py liste "$RUNNER_TEMP/liste.json"
+
+      - name: Quelque chose a changé ?
+        id: etat
+        run: |
+          signature="$( (echo "$GITHUB_SHA"; cat "$RUNNER_TEMP/liste.json") | sha256sum | cut -c1-20)"
+          en_ligne="$(curl -fsS "https://ltrevs.github.io/joachim-portfolio/etat.txt?r=$RANDOM" || true)"
+          echo "signature=$signature" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" != schedule ] || [ "$signature" != "$en_ligne" ]; then echo "publier=oui" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Vidéos déjà préparées
+        if: steps.etat.outputs.publier == 'oui'
+        uses: actions/cache@v4
+        with:
+          path: ~/videos-preparees
+          key: videos-${{ steps.etat.outputs.signature }}
+          restore-keys: videos-
+
+      - name: Préparer les vidéos
+        if: steps.etat.outputs.publier == 'oui'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          python3 .sync/sync.py prepare "$RUNNER_TEMP/liste.json" . "$HOME/videos-preparees"
+          echo "${{ steps.etat.outputs.signature }}" > etat.txt
+
+      - name: Rassembler le site
+        if: steps.etat.outputs.publier == 'oui'
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          rsync -a --exclude '.git' --exclude '.github' --exclude '.sync' --exclude '.gitignore' ./ "$RUNNER_TEMP/site/"
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.etat.outputs.publier == 'oui'
+        with:
+          path: ${{ runner.temp }}/site
+
+      - id: deploiement
+        if: steps.etat.outputs.publier == 'oui'
+        uses: actions/deploy-pages@v4
+
+      # GitHub coupe les tâches horaires après 60 jours sans activité : on la réarme.
+      - name: Garder la vérification horaire active
+        if: always()
+        run: gh workflow enable site.yml || true
+        env:
+          GH_TOKEN: ${{ github.token }}
