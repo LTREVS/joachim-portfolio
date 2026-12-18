@@ -7,6 +7,11 @@ on:
     # Toutes les 10 min : GitHub saute souvent des passages, c'est pour en garder au moins un par heure.
     - cron: '3-59/10 * * * *'
   workflow_dispatch:
+    inputs:
+      seulement_si_change:
+        description: Ne republier que si quelque chose a changé
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,11 +42,16 @@ jobs:
 
       - name: Quelque chose a changé ?
         id: etat
+        env:
+          DISCRET: ${{ inputs.seulement_si_change }}
         run: |
+          # Passages automatiques (GitHub ou Google) : on ne republie que si ça a changé.
+          automatique=non
+          if [ "$GITHUB_EVENT_NAME" = schedule ] || [ "$DISCRET" = true ]; then automatique=oui; fi
           signature="$( (echo "$GITHUB_SHA"; cat "$RUNNER_TEMP/liste.json") | sha256sum | cut -c1-20)"
           en_ligne="$(curl -fsS "https://ltrevs.github.io/joachim-portfolio/etat.txt?r=$RANDOM" || true)"
           echo "signature=$signature" >> "$GITHUB_OUTPUT"
-          if [ "$GITHUB_EVENT_NAME" != schedule ] || [ "$signature" != "$en_ligne" ]; then echo "publier=oui" >> "$GITHUB_OUTPUT"; fi
+          if [ "$automatique" = non ] || [ "$signature" != "$en_ligne" ]; then echo "publier=oui" >> "$GITHUB_OUTPUT"; fi
 
       - name: Vidéos déjà préparées
         if: steps.etat.outputs.publier == 'oui'
